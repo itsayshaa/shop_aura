@@ -11,6 +11,7 @@ class UserModel{
   bool isVerified;
   bool isBlocked;
   String role;
+  String? department;
 
   UserModel({
     required this.name,
@@ -25,6 +26,7 @@ class UserModel{
     required this.isBlocked,
     required this.createdAt,
     required this.role,
+    this.department,
   });
 
   Map<String,dynamic> toJson(){
@@ -40,7 +42,8 @@ class UserModel{
       "isVerified":isVerified,
       "isBlocked":isBlocked,
       "createdAt":createdAt,
-      "role":role
+      "role":role,
+      "department": department,
     };
   }
 

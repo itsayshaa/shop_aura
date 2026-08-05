@@ -36,4 +36,19 @@ class MongoService {
 
     print("Mongo Db Connected");
   }
+
+  static dynamic sanitize(dynamic doc) {
+    if (doc is Map) {
+      return doc.map((key, value) {
+        return MapEntry(key.toString(), sanitize(value));
+      });
+    } else if (doc is List) {
+      return doc.map(sanitize).toList();
+    } else if (doc is ObjectId) {
+      return doc.toHexString();
+    } else if (doc is DateTime) {
+      return doc.toIso8601String();
+    }
+    return doc;
+  }
 }

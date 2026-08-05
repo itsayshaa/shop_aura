@@ -42,8 +42,8 @@ class ShopAuraApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         title: "Shop Aura",
         theme: AppTheme.lightTheme,
-        home: const MainNavigationScreen(),
         // home: const AdminApp(),
+        home: const MainNavigationScreen(),
       ),
     );
   }

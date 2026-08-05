@@ -212,11 +212,207 @@ Future<Response> getUser(Request request)async{
     "address":user["address"],
     "status":user["status"],
     "isVerified":user["isVerified"],
-    "isBlocked":user["isBlocked"],
+    "isBlocked":user["isBlocked"] ?? false,
     "role":user["role"]
   }).toList();
   return Response.ok(
     jsonEncode(userList),
     headers: {"Content-Type":"application/json"}
   );
+}
+
+Future<Response> toggleBlockUser(Request request) async {
+  try {
+    final body = jsonDecode(await request.readAsString());
+    final email = body["email"];
+    final isBlocked = body["isBlocked"];
+
+    final user = await MongoService.users.findOne(where.eq("email", email));
+    if (user == null) {
+      return Response(
+        404,
+        body: jsonEncode({"success": false, "message": "User not found"}),
+        headers: {"Content-Type": "application/json"}
+      );
+    }
+
+    await MongoService.users.updateOne(
+      where.eq("email", email),
+      modify.set("isBlocked", isBlocked),
+    );
+
+    return Response.ok(
+      jsonEncode({"success": true, "message": "User block status updated successfully"}),
+      headers: {"Content-Type": "application/json"},
+    );
+  } catch (e) {
+    return Response.internalServerError(
+      body: jsonEncode({"success": false, "message": e.toString()}),
+      headers: {"Content-Type": "application/json"},
+    );
+  }
+}
+
+Future<Response> getStaff(Request request) async {
+  try {
+    final users = await MongoService.users.find().toList();
+    final staffList = users.where((user) => user["role"] == "staff").map((user) => {
+      "name": user["name"],
+      "email": user["email"],
+      "phone": user["phone"],
+      "joinedAt": formatDate(user["createdAt"]),
+      "address": user["address"],
+      "isActive": user["isActive"] ?? "Active",
+      "isVerified": user["isVerified"] ?? true,
+      "isBlocked": user["isBlocked"] ?? false,
+      "role": user["role"],
+      "department": user["department"] ?? "staff",
+    }).toList();
+    return Response.ok(
+      jsonEncode(staffList),
+      headers: {"Content-Type": "application/json"}
+    );
+  } catch (e) {
+    return Response.internalServerError(
+      body: jsonEncode({"success": false, "message": e.toString()}),
+      headers: {"Content-Type": "application/json"}
+    );
+  }
+}
+
+Future<Response> createStaff(Request request) async {
+  try {
+    final body = await request.readAsString();
+    final data = jsonDecode(body);
+
+    final email = data["email"]?.toString().trim();
+    if (email == null || email.isEmpty) {
+      return Response(
+        400,
+        body: jsonEncode({"success": false, "message": "Email is required"}),
+        headers: {"Content-Type": "application/json"}
+      );
+    }
+
+    final existing = await MongoService.users.findOne(where.eq("email", email));
+    if (existing != null) {
+      return Response(
+        400,
+        body: jsonEncode({"success": false, "message": "Email already exists"}),
+        headers: {"Content-Type": "application/json"}
+      );
+    }
+
+    final user = UserModel(
+      name: data["name"] ?? "Staff Member",
+      email: email,
+      phone: data["phone"] ?? "",
+      password: hashPassword(data["password"] ?? "staff123"),
+      address: [],
+      wishList: [],
+      profileImage: "",
+      isActive: data["isActive"] ?? "Active",
+      isBlocked: false,
+      isVerified: true,
+      createdAt: DateTime.now().toUtc().toIso8601String(),
+      role: "staff",
+      department: data["department"] ?? "staff",
+    );
+
+    await MongoService.users.insertOne(user.toJson());
+
+    return Response.ok(
+      jsonEncode({"success": true, "message": "Staff member created successfully"}),
+      headers: {"Content-Type": "application/json"}
+    );
+  } catch (e) {
+    return Response.internalServerError(
+      body: jsonEncode({"success": false, "message": e.toString()}),
+      headers: {"Content-Type": "application/json"}
+    );
+  }
+}
+
+Future<Response> updateStaff(Request request) async {
+  try {
+    final body = await request.readAsString();
+    final data = jsonDecode(body);
+    final email = data["email"];
+
+    if (email == null) {
+      return Response(
+        400,
+        body: jsonEncode({"success": false, "message": "Email is required"}),
+        headers: {"Content-Type": "application/json"}
+      );
+    }
+
+    final existing = await MongoService.users.findOne(where.eq("email", email));
+    if (existing == null) {
+      return Response(
+        404,
+        body: jsonEncode({"success": false, "message": "Staff member not found"}),
+        headers: {"Content-Type": "application/json"}
+      );
+    }
+
+    final updateData = modify
+      ..set("name", data["name"])
+      ..set("phone", data["phone"])
+      ..set("department", data["department"])
+      ..set("isActive", data["isActive"]);
+
+    if (data["password"] != null && data["password"].toString().isNotEmpty) {
+      updateData.set("password", hashPassword(data["password"]));
+    }
+
+    await MongoService.users.updateOne(where.eq("email", email), updateData);
+
+    return Response.ok(
+      jsonEncode({"success": true, "message": "Staff member updated successfully"}),
+      headers: {"Content-Type": "application/json"}
+    );
+  } catch (e) {
+    return Response.internalServerError(
+      body: jsonEncode({"success": false, "message": e.toString()}),
+      headers: {"Content-Type": "application/json"}
+    );
+  }
+}
+
+Future<Response> deleteStaff(Request request) async {
+  try {
+    final body = await request.readAsString();
+    final data = jsonDecode(body);
+    final email = data["email"];
+
+    if (email == null) {
+      return Response(
+        400,
+        body: jsonEncode({"success": false, "message": "Email is required"}),
+        headers: {"Content-Type": "application/json"}
+      );
+    }
+
+    final existing = await MongoService.users.findOne(where.eq("email", email));
+    if (existing == null) {
+      return Response(
+        404,
+        body: jsonEncode({"success": false, "message": "Staff member not found"}),
+        headers: {"Content-Type": "application/json"}
+      );
+    }
+
+    await MongoService.users.deleteOne(where.eq("email", email));
+
+    return Response.ok(
+      jsonEncode({"success": true, "message": "Staff member deleted successfully"}),
+      headers: {"Content-Type": "application/json"}
+    );
+  } catch (e) {
+    return Response.internalServerError(
+      body: jsonEncode({"success": false, "message": e.toString()}),
+      headers: {"Content-Type": "application/json"}
+    );
+  }
 }

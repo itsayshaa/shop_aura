@@ -141,4 +141,145 @@ static Future<String?> getToken()async{
     return false;
   }
 }
+
+  Future<List<Map<String, dynamic>>> fetchCustomers() async {
+    try {
+      final response = await http.get(
+        Uri.parse("$baseurl/auth/users"),
+        headers: {"Content-Type": "application/json"},
+      );
+      if (response.statusCode == 200) {
+        final List<dynamic> list = jsonDecode(response.body);
+        return List<Map<String, dynamic>>.from(list);
+      }
+      throw Exception("Failed to load customers");
+    } catch (e) {
+      debugPrint("Error fetching customers: $e");
+      rethrow;
+    }
+  }
+
+  Future<bool> toggleBlockCustomer({required String email, required bool isBlocked}) async {
+    try {
+      final response = await http.put(
+        Uri.parse("$baseurl/auth/users/block"),
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode({
+          "email": email,
+          "isBlocked": isBlocked,
+        }),
+      );
+      if (response.statusCode == 200) {
+        final body = jsonDecode(response.body);
+        return body["success"] == true;
+      }
+      return false;
+    } catch (e) {
+      debugPrint("Error toggling block status: $e");
+      return false;
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> fetchStaff() async {
+    try {
+      final response = await http.get(
+        Uri.parse("$baseurl/auth/staff"),
+        headers: {"Content-Type": "application/json"},
+      );
+      if (response.statusCode == 200) {
+        final List<dynamic> list = jsonDecode(response.body);
+        return List<Map<String, dynamic>>.from(list);
+      }
+      throw Exception("Failed to load staff");
+    } catch (e) {
+      debugPrint("Error fetching staff: $e");
+      rethrow;
+    }
+  }
+
+  Future<bool> createStaff({
+    required String name,
+    required String email,
+    required String phone,
+    required String password,
+    required String department,
+    required String isActive,
+  }) async {
+    try {
+      final response = await http.post(
+        Uri.parse("$baseurl/auth/staff"),
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode({
+          "name": name,
+          "email": email,
+          "phone": phone,
+          "password": password,
+          "department": department,
+          "isActive": isActive,
+        }),
+      );
+      final body = jsonDecode(response.body);
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return body["success"] == true;
+      }
+      throw Exception(body["message"] ?? "Failed to create staff");
+    } catch (e) {
+      debugPrint("Error creating staff: $e");
+      rethrow;
+    }
+  }
+
+  Future<bool> updateStaff({
+    required String name,
+    required String email,
+    required String phone,
+    String? password,
+    required String department,
+    required String isActive,
+  }) async {
+    try {
+      final body = {
+        "name": name,
+        "email": email,
+        "phone": phone,
+        "department": department,
+        "isActive": isActive,
+      };
+      if (password != null && password.isNotEmpty) {
+        body["password"] = password;
+      }
+
+      final response = await http.put(
+        Uri.parse("$baseurl/auth/staff"),
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode(body),
+      );
+      final resBody = jsonDecode(response.body);
+      if (response.statusCode == 200) {
+        return resBody["success"] == true;
+      }
+      throw Exception(resBody["message"] ?? "Failed to update staff");
+    } catch (e) {
+      debugPrint("Error updating staff: $e");
+      rethrow;
+    }
+  }
+
+  Future<bool> deleteStaff({required String email}) async {
+    try {
+      final response = await http.delete(
+        Uri.parse("$baseurl/auth/staff"),
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode({"email": email}),
+      );
+      final body = jsonDecode(response.body);
+      if (response.statusCode == 200) {
+        return body["success"] == true;
+      }
+      throw Exception(body["message"] ?? "Failed to delete staff");
+    } catch (e) {
+      debugPrint("Error deleting staff: $e");
+      rethrow;
+    }
+  }
 }

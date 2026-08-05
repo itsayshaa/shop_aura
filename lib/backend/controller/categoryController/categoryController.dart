@@ -9,7 +9,7 @@ Future<Response> getCategories(Request request) async {
   final categories = await MongoService.categories.find().toList();
 
   return Response.ok(
-    jsonEncode(categories),
+    jsonEncode(MongoService.sanitize(categories)),
     headers: {
       "Content-Type": "application/json",
     },
@@ -24,7 +24,7 @@ Future<Response> getFeaturedCategories(Request request) async {
       .toList();
 
   return Response.ok(
-    jsonEncode(categories),
+    jsonEncode(MongoService.sanitize(categories)),
     headers: {
       "Content-Type": "application/json",
     },
@@ -59,7 +59,7 @@ Future<Response> addCategory(Request request) async {
 Future<Response> getCategory(Request request)async{
   final category = await MongoService.categories.find().toList();
   return Response.ok(
-    jsonEncode(category),
+    jsonEncode(MongoService.sanitize(category)),
     headers: {"Content-Type":"application/json"}
   );
 }
