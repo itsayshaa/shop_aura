@@ -16,7 +16,7 @@ final products = await MongoService.products.find().take(1).toList();
 
 print(products);
     return Response.ok(
-      jsonEncode(MongoService.sanitize(products)),
+      jsonEncode(products),
       headers: {"Content-Type": "application/json"},
     );
   } catch (e) {
@@ -39,7 +39,7 @@ Future<Response> searchProducts(Request request, String query) async {
     }).toList();
 
     return Response.ok(
-      jsonEncode(MongoService.sanitize(filteredProducts)),
+      jsonEncode(filteredProducts),
       headers: {
         "Content-Type": "application/json",
       },
@@ -78,7 +78,7 @@ Future<Response> getProductsByCategory(Request request) async {
         .toList();
 
     return Response.ok(
-      jsonEncode(MongoService.sanitize(products)),
+      jsonEncode(products),
       headers: {"Content-Type": "application/json"},
     );
   } catch (e) {

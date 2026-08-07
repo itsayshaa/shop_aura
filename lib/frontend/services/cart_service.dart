@@ -60,6 +60,18 @@ class CartService extends ChangeNotifier {
   // }
 
   Future<CartModel> getCart(String userId) async {
+    if (userId.isEmpty) {
+      return CartModel(
+        products: [],
+        subtotal: 0.0,
+        discount: 0.0,
+        couponDiscount: 0.0,
+        offerDiscount: 0.0,
+        shipping: 0.0,
+        tax: 0.0,
+        finalTotal: 0.0,
+      );
+    }
     final response = await http.get(Uri.parse("$baseUrl/cart/$userId"));
 
     print("BODY => ${response.body}");

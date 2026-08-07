@@ -1,4 +1,18 @@
 import 'package:mongo_dart/mongo_dart.dart';
+
+ObjectId? parseObjectId(dynamic value) {
+  if (value == null) return null;
+  if (value is ObjectId) return value;
+  if (value is String) {
+    String hex = value.trim();
+    if (hex.startsWith('ObjectId("') && hex.endsWith('")')) {
+      hex = hex.substring(10, hex.length - 2);
+    }
+    return ObjectId.fromHexString(hex);
+  }
+  return null;
+}
+
 class OrderItemModel {
   ObjectId productId;
   String name;
@@ -23,7 +37,7 @@ class OrderItemModel {
 
   factory OrderItemModel.fromJson(Map<String, dynamic> json) {
     return OrderItemModel(
-      productId: json["productId"] as ObjectId,
+      productId: parseObjectId(json["productId"])!,
       name: json["name"] ?? "",
       image: json["image"] ?? "",
       color: json["color"] ?? "",
@@ -196,8 +210,8 @@ OrderModel copyWith({
 }
   factory OrderModel.fromJson(Map<String, dynamic> json) {
     return OrderModel(
-      id: json["_id"] as ObjectId?,
-      userId: json["userId"] as ObjectId,
+      id: parseObjectId(json["_id"]),
+      userId: parseObjectId(json["userId"])!,
       orderNumber: json["orderNumber"],
       products: (json["products"] as List)
           .map((e) => OrderItemModel.fromJson(e))
@@ -205,7 +219,7 @@ OrderModel copyWith({
       paymentMethod: json["paymentMethod"],
       paymentStatus: json["paymentStatus"] ?? "Pending",
       orderStatus: json["orderStatus"] ?? "Pending",
-      couponApplied: json["couponApplied"] as ObjectId?,
+      couponApplied: parseObjectId(json["couponApplied"]),
       subTotal: (json["subTotal"] as num).toDouble(),
       discount: (json["discount"] as num).toDouble(),
       tax: (json["tax"] as num).toDouble(),

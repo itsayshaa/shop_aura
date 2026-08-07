@@ -10,7 +10,7 @@ print("Connected: ${MongoService.db.isConnected}");
   final categories = await MongoService.categories.find().toList();
 
   return Response.ok(
-    jsonEncode(MongoService.sanitize(categories)),
+    jsonEncode(categories),
     headers: {
       "Content-Type": "application/json",
     },
@@ -25,7 +25,7 @@ Future<Response> getFeaturedCategories(Request request) async {
       .toList();
 
   return Response.ok(
-    jsonEncode(MongoService.sanitize(categories)),
+    jsonEncode(categories),
     headers: {
       "Content-Type": "application/json",
     },
@@ -60,7 +60,7 @@ Future<Response> addCategory(Request request) async {
 Future<Response> getCategory(Request request)async{
   final category = await MongoService.categories.find().toList();
   return Response.ok(
-    jsonEncode(MongoService.sanitize(category)),
+    jsonEncode(category),
     headers: {"Content-Type":"application/json"}
   );
 }

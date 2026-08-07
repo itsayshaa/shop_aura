@@ -13,6 +13,7 @@ class MongoService {
   static late DbCollection wishlists;
   static late DbCollection refunds;
   static late DbCollection brands;
+  static late DbCollection banners;
 
   static Future<void> connect() async {
     final env = DotEnv()..load();
@@ -33,22 +34,8 @@ class MongoService {
     orders = db.collection('orders');
     refunds = db.collection('refunds');
     brands = db.collection('brands');
+    banners = db.collection('banners');
 
     print("Mongo Db Connected");
-  }
-
-  static dynamic sanitize(dynamic doc) {
-    if (doc is Map) {
-      return doc.map((key, value) {
-        return MapEntry(key.toString(), sanitize(value));
-      });
-    } else if (doc is List) {
-      return doc.map(sanitize).toList();
-    } else if (doc is ObjectId) {
-      return doc.toHexString();
-    } else if (doc is DateTime) {
-      return doc.toIso8601String();
-    }
-    return doc;
   }
 }
