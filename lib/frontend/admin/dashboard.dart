@@ -8,6 +8,8 @@ import 'package:shop_aura/frontend/admin/screens/categories/category_screen.dart
 import 'package:shop_aura/frontend/admin/screens/brands/brands_screen.dart';
 import 'package:shop_aura/frontend/admin/screens/banners/banners_screen.dart';
 import 'package:shop_aura/frontend/admin/screens/orders/admin_orders_screen.dart';
+import 'package:shop_aura/frontend/admin/screens/policies/policies_screen.dart';
+import 'package:shop_aura/frontend/admin/screens/reviews/reviews_screen.dart';
 
 class AdminApp extends StatelessWidget {
   const AdminApp({super.key});
@@ -104,6 +106,10 @@ class _DashboardScreen extends State<DashboardScreen> {
           ? const BrandsScreen()
           : selectedIndex == 11
           ? const BannersScreen()
+          : selectedIndex == 12
+          ? const ReviewsScreen()
+          : selectedIndex == 13
+          ? const PoliciesScreen()
           : const Center(child: Text('Page not found')),
     );
   }
