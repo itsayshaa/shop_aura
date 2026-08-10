@@ -14,6 +14,7 @@ import 'package:shop_aura/backend/routes/productRoutes/admin_product.dart';
 import 'package:shop_aura/backend/routes/categoryRoutes/admin_category.dart';
 import 'package:shop_aura/backend/routes/brandRoutes/admin_brand.dart';
 import 'package:shop_aura/backend/routes/bannerRoutes/admin_banner.dart';
+import 'package:shop_aura/backend/routes/staffRoutes/staff.dart';
 import 'package:shop_aura/backend/routes/wishlistRoutes/wishlist.dart';
 
 import 'package:shop_aura/backend/routes/orderRoutes/order.dart';
@@ -42,6 +43,7 @@ Future<void> main() async {
   router.mount('/order/', OrderRoutes().router.call);
   router.mount('/orders/', Ordersroute().router.call);
   router.mount('/coupon/', CouponRoutes().router.call);
+  router.mount('/staff/', StaffRoutes().router.call);
   router.mount('/admin/settings/', AdminSettingsRoutes().router.call);
   router.mount('/admin/about/', AdminAboutRoutes().router.call);
   router.mount('/admin/contact/', AdminContactRoutes().router.call);

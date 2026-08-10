@@ -50,7 +50,7 @@ class OrderItemModel {
 
   Map<String, dynamic> toJson() {
     return {
-      "productId": productId,
+      "productId": productId.toHexString(),
       "name": name,
       "image": image,
       "color": color,
@@ -243,14 +243,14 @@ OrderModel copyWith({
 
   Map<String, dynamic> toJson() {
     return {
-      "_id": id,
-      "userId": userId,
+      "_id": id?.toHexString(),
+      "userId": userId.toHexString(),
       "orderNumber": orderNumber,
       "products": products.map((e) => e.toJson()).toList(),
       "paymentMethod": paymentMethod,
       "paymentStatus": paymentStatus,
       "orderStatus": orderStatus,
-      "couponApplied": couponApplied,
+      "couponApplied": couponApplied?.toHexString(),
       "subTotal": subTotal,
       "discount": discount,
       "tax": tax,
