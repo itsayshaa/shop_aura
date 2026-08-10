@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shop_aura/frontend/admin/screens/coupon/coupon.dart';
+import 'package:shop_aura/frontend/admin/screens/staff/staffScreen.dart';
 import 'package:shop_aura/frontend/admin/widgets/bottombar.dart';
 import 'package:shop_aura/frontend/admin/widgets/drawer.dart';
 import 'package:shop_aura/frontend/admin/widgets/income.dart';
@@ -102,9 +103,11 @@ class _DashboardScreen extends State<DashboardScreen> {
           : selectedIndex == 4
           ? const AdminOrdersScreen(initialRefundsFilter: true)
           : selectedIndex == 5
-          ? const BrandsScreen()
-          : selectedIndex == 11
           ? const BannersScreen()
+          : selectedIndex == 7
+          ? const StaffListScreen()
+          : selectedIndex == 11
+          ? const BrandsScreen()
           : selectedIndex == 8
           ? const CouponFormScreen()
           : const Center(child: Text('Page not found')),
