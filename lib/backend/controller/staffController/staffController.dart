@@ -222,12 +222,13 @@ Future<Response> updateStaff(Request request) async {
         data["password"].toString().trim().isNotEmpty) {
       updateData["password"] = hashPassword(data["password"]);
     }
-    final modifier = modify;
     updateData["updatedAt"] = DateTime.now().toUtc().toIso8601String();
 
     await MongoService.users.updateOne(
       where.eq("_id", staffId),
-      modifier
+      {
+        r'$set':updateData
+      }
     );
 
     return Response.ok(
@@ -235,6 +236,7 @@ Future<Response> updateStaff(Request request) async {
       headers: {"Content-Type": "application/json"},
     );
   } catch (e) {
+    print(e);
     return Response.internalServerError(
       body: jsonEncode({
         "success": false,
