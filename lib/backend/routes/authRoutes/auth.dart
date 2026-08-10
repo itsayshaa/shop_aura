@@ -16,11 +16,8 @@ class AuthRoutes{
     router.post('/changepassword',changePassword);
 
     router.get('/users',getUser);
-    router.put('/users/block',toggleBlockUser);
-    router.get('/staff',getStaff);
-    router.post('/staff',createStaff);
-    router.put('/staff',updateStaff);
-    router.delete('/staff',deleteStaff);
+    // router.put('/users/block',toggleBlockUser);
+   
     router.get('/',(request)async{
       return Response(
         404,

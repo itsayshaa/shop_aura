@@ -5,6 +5,8 @@ import 'package:shelf/shelf_io.dart' as shelf_io;
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 import 'package:shop_aura/backend/routes/categoryRoutes/category.dart';
+import 'package:shop_aura/backend/routes/couponRoutes/coupon.dart';
+import 'package:shop_aura/backend/routes/customerRoutes/admin_customer.dart';
 import 'package:shop_aura/backend/routes/ordersRoutes/ordersRoute.dart';
 import 'package:shop_aura/backend/routes/productRoutes/product.dart';
 import 'package:shop_aura/backend/routes/cartRoutes/cartRoutes.dart';
@@ -17,6 +19,10 @@ import 'package:shop_aura/backend/routes/wishlistRoutes/wishlist.dart';
 import 'package:shop_aura/backend/routes/orderRoutes/order.dart';
 
 import 'package:shop_aura/backend/routes/order_routes.dart';
+import 'package:shop_aura/backend/routes/settingsRoutes/admin_settings.dart';
+import 'package:shop_aura/backend/routes/aboutRoutes/admin_about.dart';
+import 'package:shop_aura/backend/routes/contactRoutes/admin_contact.dart';
+import 'package:shop_aura/backend/routes/contactRoutes/contact.dart';
 
 Future<void> main() async {
   await MongoService.connect();
@@ -30,10 +36,16 @@ Future<void> main() async {
   router.mount('/admin/category/', AdminCategoryRoutes().router.call);
   router.mount('/admin/brand/', AdminBrandRoutes().router.call);
   router.mount('/admin/banner/', adminBannerRouter.call);
+  router.mount('/admin/customer/', AdminCustomerRoutes().router.call);
   router.mount('/cart/', Cartroutes().router.call);
   router.mount('/wishlist/', WishlistRoutes().router.call);
   router.mount('/order/', OrderRoutes().router.call);
   router.mount('/orders/', Ordersroute().router.call);
+  router.mount('/coupon/', CouponRoutes().router.call);
+  router.mount('/admin/settings/', AdminSettingsRoutes().router.call);
+  router.mount('/admin/about/', AdminAboutRoutes().router.call);
+  router.mount('/admin/contact/', AdminContactRoutes().router.call);
+  router.mount('/contact/', ContactRoutes().router.call);
   final handler = Pipeline()
       .addMiddleware(logRequests())
       .addMiddleware(corsHeader())
