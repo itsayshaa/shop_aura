@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shop_aura/frontend/admin/screens/coupon/coupon.dart';
 import 'package:shop_aura/frontend/admin/widgets/bottombar.dart';
 import 'package:shop_aura/frontend/admin/widgets/drawer.dart';
 import 'package:shop_aura/frontend/admin/widgets/income.dart';
@@ -104,9 +105,11 @@ class _DashboardScreen extends State<DashboardScreen> {
           ? const AdminOrdersScreen(initialRefundsFilter: true)
           : selectedIndex == 5
           ? const BrandsScreen()
+          : selectedIndex == 8
+          ? const CouponFormScreen()
           : selectedIndex == 11
           ? const BannersScreen()
-          : selectedIndex == 12
+           : selectedIndex == 12
           ? const ReviewsScreen()
           : selectedIndex == 13
           ? const PoliciesScreen()
