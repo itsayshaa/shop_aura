@@ -436,7 +436,6 @@ class _ContactScreenState extends State<ContactScreen> {
         }
       },
       selectedColor: AppColors.primary,
-      textColor: isSelected ? AppColors.white : AppColors.text,
       backgroundColor: AppColors.secondarySoft,
       labelStyle: TextStyle(
         color: isSelected ? AppColors.white : AppColors.text,

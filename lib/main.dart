@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:shop_aura/frontend/admin/dashboard.dart';
 
 import 'frontend/theme/app_theme.dart';
 import 'frontend/client/screens/main_navigation_screen.dart'; 
