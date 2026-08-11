@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:shop_aura/frontend/admin/dashboard.dart';
 
 import 'frontend/theme/app_theme.dart';
 import 'frontend/client/screens/main_navigation_screen.dart'; 
@@ -42,8 +41,8 @@ class ShopAuraApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         title: "Shop Aura",
         theme: AppTheme.lightTheme,
-        home: const MainNavigationScreen(),
         // home: const AdminApp(),
+        home: const MainNavigationScreen(),
       ),
     );
   }

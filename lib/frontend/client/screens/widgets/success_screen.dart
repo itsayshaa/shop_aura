@@ -441,19 +441,19 @@ class SuccessScreen extends StatelessWidget {
                   ),
                 ],
               ),
-            const SizedBox(height: 12),
-            OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primary,
-                side: const BorderSide(color: AppColors.primary, width: 1.5),
-                minimumSize: const Size(double.infinity, 48),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              onPressed: () => _handleViewOrders(context),
-              child: const Text('View My Orders'),
-            ),
+            // const SizedBox(height: 12),
+            // OutlinedButton(
+            //   style: OutlinedButton.styleFrom(
+            //     foregroundColor: AppColors.primary,
+            //     side: const BorderSide(color: AppColors.primary, width: 1.5),
+            //     minimumSize: const Size(double.infinity, 48),
+            //     shape: RoundedRectangleBorder(
+            //       borderRadius: BorderRadius.circular(12),
+            //     ),
+            //   ),
+            //   onPressed: () => _handleViewOrders(context),
+            //   child: const Text('View My Orders'),
+            // ),
           ],
         ),
       ),

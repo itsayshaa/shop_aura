@@ -12,6 +12,11 @@ import 'package:shop_aura/frontend/admin/screens/banners/banners_screen.dart';
 import 'package:shop_aura/frontend/admin/screens/orders/admin_orders_screen.dart';
 import 'package:shop_aura/frontend/admin/screens/policies/policies_screen.dart';
 import 'package:shop_aura/frontend/admin/screens/reviews/reviews_screen.dart';
+import 'package:shop_aura/frontend/admin/screens/customers/customers_screen.dart';  
+import 'package:shop_aura/frontend/admin/screens/settings/settings_screen.dart';
+import 'package:shop_aura/frontend/admin/screens/about/about_screen.dart';
+import 'package:shop_aura/frontend/admin/screens/contact/contact_screen.dart';
+
 
 class AdminApp extends StatelessWidget {
   const AdminApp({super.key});
@@ -105,17 +110,25 @@ class _DashboardScreen extends State<DashboardScreen> {
           : selectedIndex == 4
           ? const AdminOrdersScreen(initialRefundsFilter: true)
           : selectedIndex == 5
-          ? const BannersScreen()
-          : selectedIndex == 7
+          ? const BrandsScreen()
+          : selectedIndex == 6
+          ? const CustomersScreen()
+          : selectedIndex ==  7
           ? const StaffListScreen()
           : selectedIndex == 8
           ? const CouponFormScreen()
+          : selectedIndex == 9
+          ? const AboutScreen()
+          : selectedIndex == 10
+          ? const ContactScreen()
           : selectedIndex == 11
           ? const BannersScreen()
-           : selectedIndex == 12
+          : selectedIndex == 12
           ? const ReviewsScreen()
           : selectedIndex == 13
           ? const PoliciesScreen()
+          : selectedIndex == 14
+          ? const SettingsScreen()
           : const Center(child: Text('Page not found')),
     );
   }
