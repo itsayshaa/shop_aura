@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shop_aura/frontend/theme/app_colors.dart';
+import 'package:flutter/services.dart';
+
 
 class AuthTextField extends StatefulWidget{
   final String hint;
@@ -9,7 +11,7 @@ class AuthTextField extends StatefulWidget{
   final TextInputType keyboardType;
   final String? Function(String?)? validator;
   final ValueChanged<String>? onChanged;
-
+  final List<TextInputFormatter>? inputFormatters;
  const AuthTextField({
     super.key,
     required this.hint,
@@ -18,7 +20,8 @@ class AuthTextField extends StatefulWidget{
     this.isPassword = false,
     this.keyboardType  = TextInputType.text,
     this.validator,
-    this.onChanged
+    this.onChanged,
+    this.inputFormatters
   });
 
   @override
@@ -57,7 +60,7 @@ class _AuthTextField extends State<AuthTextField>{
           keyboardType: widget.keyboardType,
           validator: widget.validator,
           onChanged: widget.onChanged,
-          
+          inputFormatters: widget.inputFormatters,
           style: const TextStyle(
             fontSize: 16,
             color: Colors.black

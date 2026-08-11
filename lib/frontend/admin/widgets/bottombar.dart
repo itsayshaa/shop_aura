@@ -52,14 +52,6 @@ class AdminBottomNav extends StatelessWidget {
           ),
           label: 'Customers',
         ),
-        NavigationDestination(
-          icon: Icon(Icons.more_horiz_rounded),
-          selectedIcon: Icon(
-            Icons.more_horiz_rounded,
-            color: AppColors.primary,
-          ),
-          label: 'More',
-        ),
       ],
     );
   }

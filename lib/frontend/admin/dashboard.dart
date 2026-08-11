@@ -126,7 +126,7 @@ class _DashboardScreen extends State<DashboardScreen> {
           : selectedIndex == 12
           ? const ReviewsScreen()
           : selectedIndex == 13
-          ? const PoliciesScreen()
+          ? const AdminPolicyListScreen()
           : selectedIndex == 14
           ? const SettingsScreen()
           : const Center(child: Text('Page not found')),
