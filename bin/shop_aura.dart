@@ -18,6 +18,7 @@ import 'package:shop_aura/backend/routes/wishlistRoutes/wishlist.dart';
 import 'package:shop_aura/backend/routes/orderRoutes/order.dart';
 import 'package:shop_aura/backend/routes/order_routes.dart';
 import 'package:shop_aura/backend/routes/reviewRoutes/admin_review.dart';
+import 'package:shop_aura/backend/routes/policyRoutes/policy_routes.dart';
 
 Future<void> main() async {
   await MongoService.connect();
@@ -38,6 +39,8 @@ Future<void> main() async {
   router.mount('/coupon/', CouponRoutes().router.call);
   router.mount('/staff/', StaffRoutes().router.call);
   router.mount('/review/', AdminReviewRoutes().router.call);
+  router.mount('/admin/policy/', policyRoutes().call);
+
   final handler = Pipeline()
       .addMiddleware(logRequests())
       .addMiddleware(corsHeader())
