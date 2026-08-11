@@ -18,15 +18,12 @@ import 'package:shop_aura/backend/routes/staffRoutes/staff.dart';
 import 'package:shop_aura/backend/routes/wishlistRoutes/wishlist.dart';
 import 'package:shop_aura/backend/routes/orderRoutes/order.dart';
 import 'package:shop_aura/backend/routes/order_routes.dart';
-<<<<<<< HEAD
 import 'package:shop_aura/backend/routes/reviewRoutes/admin_review.dart';
 import 'package:shop_aura/backend/routes/policyRoutes/policy_routes.dart';
-=======
 import 'package:shop_aura/backend/routes/settingsRoutes/admin_settings.dart';
 import 'package:shop_aura/backend/routes/aboutRoutes/admin_about.dart';
 import 'package:shop_aura/backend/routes/contactRoutes/admin_contact.dart';
 import 'package:shop_aura/backend/routes/contactRoutes/contact.dart';
->>>>>>> 4ea352c1dafc272c350b66f6485056fd4781a6bf
 
 Future<void> main() async {
   await MongoService.connect();
@@ -47,16 +44,13 @@ Future<void> main() async {
   router.mount('/orders/', Ordersroute().router.call);
   router.mount('/coupon/', CouponRoutes().router.call);
   router.mount('/staff/', StaffRoutes().router.call);
-<<<<<<< HEAD
   router.mount('/review/', AdminReviewRoutes().router.call);
-  router.mount('/admin/policy/', policyRoutes().call);
+  router.mount('/policies', policyRoutes().call);
 
-=======
   router.mount('/admin/settings/', AdminSettingsRoutes().router.call);
   router.mount('/admin/about/', AdminAboutRoutes().router.call);
   router.mount('/admin/contact/', AdminContactRoutes().router.call);
   router.mount('/contact/', ContactRoutes().router.call);
->>>>>>> 4ea352c1dafc272c350b66f6485056fd4781a6bf
   final handler = Pipeline()
       .addMiddleware(logRequests())
       .addMiddleware(corsHeader())
