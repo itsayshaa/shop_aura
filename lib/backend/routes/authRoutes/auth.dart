@@ -15,8 +15,9 @@ class AuthRoutes{
     router.post('/verify-otp',verifyOtp);
     router.post('/changepassword',changePassword);
 
-    
     router.get('/users',getUser);
+    // router.put('/users/block',toggleBlockUser);
+   
     router.get('/',(request)async{
       return Response(
         404,

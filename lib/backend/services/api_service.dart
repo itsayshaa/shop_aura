@@ -1,5 +1,5 @@
-import 'dart:convert';
 import 'package:shelf/shelf.dart';
+import '../utils/json_utils.dart';
 
 class ApiService {
   static Response success({
@@ -15,7 +15,7 @@ class ApiService {
     if (data is List) {
       return Response(
         statusCode,
-        body: jsonEncode(data),
+        body: safeJsonEncode(data),
         headers: {"Content-Type": "application/json"},
       );
     } else if (data is Map<String, dynamic>) {
@@ -26,7 +26,7 @@ class ApiService {
 
     return Response(
       statusCode,
-      body: jsonEncode(body),
+      body: safeJsonEncode(body),
       headers: {"Content-Type": "application/json"},
     );
   }
@@ -37,7 +37,7 @@ class ApiService {
   }) {
     return Response(
       statusCode,
-      body: jsonEncode({
+      body: safeJsonEncode({
         "success": false,
         "message": message,
       }),
@@ -53,3 +53,4 @@ class ApiService {
     return error(message: e.toString(), statusCode: 500);
   }
 }
+

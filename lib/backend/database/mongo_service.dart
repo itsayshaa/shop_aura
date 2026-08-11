@@ -17,6 +17,9 @@ class MongoService {
   static late DbCollection coupons;
   static late DbCollection reviews;
   static late DbCollection policies;
+  static late DbCollection settings;
+  static late DbCollection aboutContent;
+  static late DbCollection contactInquiries;
 
   static Future<void> connect() async {
 
@@ -43,6 +46,9 @@ class MongoService {
     coupons = db.collection('coupons');
     reviews = db.collection('reviews');
     policies = db.collection('policies');
+    settings = db.collection('settings');
+    aboutContent = db.collection('aboutContent');
+    contactInquiries = db.collection('contactInquiries');
     print("MongoDB Connected");
   }
 }

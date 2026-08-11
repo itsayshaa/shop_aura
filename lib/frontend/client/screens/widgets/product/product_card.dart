@@ -6,6 +6,7 @@ import 'package:shop_aura/frontend/services/cart_service.dart';
 import 'package:shop_aura/frontend/services/wishlist_service.dart';
 import 'package:shop_aura/frontend/client/screens/cart_screen.dart';
 import 'package:shop_aura/frontend/client/screens/wishlist_screen.dart';
+import 'package:shop_aura/frontend/client/screens/payment/payment_screen.dart';
 
 class ProductCard extends StatefulWidget {
   final ProductsModel product;
@@ -222,50 +223,119 @@ class _ProductCardState extends State<ProductCard> {
 
                     const Spacer(),
 
-                    SizedBox(
-                      width: double.infinity,
-                      height: 32,
-                      child: ElevatedButton.icon(
-                        icon: const Icon(
-                          Icons.shopping_cart_outlined,
-                          size: 14,
-                        ),
-                        label: const Text(
-                          "Add to Cart",
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          padding: EdgeInsets.zero,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
-                        onPressed: () async {
-                          final prefs = await SharedPreferences.getInstance();
-                          final userId = prefs.getString("userId");
+                    Row(
+                      children: [
+                        Expanded(
+                          child: SizedBox(
+                            height: 32,
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primary,
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                padding: EdgeInsets.zero,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                              onPressed: () async {
+                                final prefs = await SharedPreferences.getInstance();
+                                final userId = prefs.getString("userId");
 
-                          if (userId == null) return;
+                                if (userId == null) return;
 
-                          await CartService.instance.addToCart(
-                            userId: userId,
-                            productId: product.id!.toHexString(),
-                            quantity: 1,
-                          );
+                                await CartService.instance.addToCart(
+                                  userId: userId,
+                                  productId: product.id!.toHexString(),
+                                  quantity: 1,
+                                );
 
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const CartScreen(),
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const CartScreen(),
+                                  ),
+                                );
+                              },
+                              child: const Text(
+                                "Add",
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ),
-                          );
-                        },
-                      ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: SizedBox(
+                            height: 32,
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF7A1F3D),
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                padding: EdgeInsets.zero,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                              onPressed: () async {
+                                final prefs = await SharedPreferences.getInstance();
+                                final userId = prefs.getString("userId");
+
+                                if (userId == null) return;
+
+                                showDialog(
+                                  context: context,
+                                  barrierDismissible: false,
+                                  builder: (context) => const Center(
+                                    child: CircularProgressIndicator(),
+                                  ),
+                                );
+
+                                try {
+                                  await CartService.instance.addToCart(
+                                    userId: userId,
+                                    productId: product.id!.toHexString(),
+                                    quantity: 1,
+                                  );
+
+                                  final cart = await CartService.instance.getCart(userId);
+
+                                  if (mounted) {
+                                    Navigator.pop(context); // Close loader
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => PaymentScreen(
+                                          items: cart.products,
+                                          total: cart.finalTotal,
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                } catch (e) {
+                                  if (mounted) {
+                                    Navigator.pop(context); // Close loader
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(content: Text("Error: $e")),
+                                    );
+                                  }
+                                }
+                              },
+                              child: const Text(
+                                "Buy Now",
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
