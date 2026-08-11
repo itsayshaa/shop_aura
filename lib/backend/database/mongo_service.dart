@@ -15,6 +15,8 @@ class MongoService {
   static late DbCollection brands;
   static late DbCollection banners;
   static late DbCollection coupons;
+  static late DbCollection reviews;
+
   static Future<void> connect() async {
 
     final env = DotEnv()..load();
@@ -38,6 +40,7 @@ class MongoService {
     brands = db.collection('brands');
     banners = db.collection('banners');
     coupons = db.collection('coupons');
+    reviews = db.collection('reviews');
     print("MongoDB Connected");
   }
 }
