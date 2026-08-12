@@ -144,9 +144,7 @@ if (role == "admin") {
                           controller: _emailController,
                           keyboardType: TextInputType.emailAddress,
                           inputFormatters: [
-                            FilteringTextInputFormatter.allow(
-                              RegExp(r'[a-zA-z]')
-                            )
+                            
                           ],
                           validator: (v){
                             if(v == null || v.isEmpty) return "Email is required";

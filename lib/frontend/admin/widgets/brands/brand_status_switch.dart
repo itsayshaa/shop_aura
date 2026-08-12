@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:shop_aura/frontend/theme/app_colors.dart';
 
-class BrandStatusSwitch extends StatelessWidget {
+class BrandStatusSwitch extends StatefulWidget {
   final bool isActive;
   final ValueChanged<bool> onChanged;
 
@@ -13,8 +13,39 @@ class BrandStatusSwitch extends StatelessWidget {
   });
 
   @override
+  State<BrandStatusSwitch> createState() => _BrandStatusSwitchState();
+}
+
+class _BrandStatusSwitchState extends State<BrandStatusSwitch> {
+  late bool _isActive;
+
+  @override
+  void initState() {
+    super.initState();
+    _isActive = widget.isActive;
+  }
+
+  @override
+  void didUpdateWidget(covariant BrandStatusSwitch oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.isActive != widget.isActive) {
+      _isActive = widget.isActive;
+    }
+  }
+
+  void _toggleStatus(bool value) {
+    setState(() {
+      _isActive = value;
+    });
+
+    widget.onChanged(value);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
       width: double.infinity,
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
@@ -26,16 +57,23 @@ class BrandStatusSwitch extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Container(
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
             width: 46,
             height: 46,
             decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.09),
+              color: _isActive
+                  ? AppColors.primary.withOpacity(0.09)
+                  : Colors.grey.withOpacity(0.10),
               borderRadius: BorderRadius.circular(13),
             ),
-            child: const Icon(
-              Icons.toggle_on_outlined,
-              color: AppColors.primary,
+            child: Icon(
+              _isActive
+                  ? Icons.toggle_on_outlined
+                  : Icons.toggle_off_outlined,
+              color: _isActive
+                  ? AppColors.primary
+                  : AppColors.textGrey,
               size: 27,
             ),
           ),
@@ -57,13 +95,17 @@ class BrandStatusSwitch extends StatelessWidget {
 
                 const SizedBox(height: 4),
 
-                Text(
-                  isActive
-                      ? 'This brand is currently active'
-                      : 'This brand is currently inactive',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textGrey,
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 200),
+                  child: Text(
+                    _isActive
+                        ? 'This brand is currently active'
+                        : 'This brand is currently inactive',
+                    key: ValueKey(_isActive),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textGrey,
+                    ),
                   ),
                 ),
               ],
@@ -73,8 +115,8 @@ class BrandStatusSwitch extends StatelessWidget {
           const SizedBox(width: 10),
 
           Switch(
-            value: isActive,
-            onChanged: onChanged,
+            value: _isActive,
+            onChanged: _toggleStatus,
             activeColor: Colors.white,
             activeTrackColor: AppColors.primary,
             inactiveThumbColor: Colors.white,

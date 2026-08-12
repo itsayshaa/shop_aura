@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import 'package:shop_aura/frontend/admin/models/brand_model.dart';
 import 'package:shop_aura/frontend/admin/widgets/brands/brand_form_actions.dart';
@@ -27,7 +30,10 @@ class _AddBrandScreenState extends State<AddBrandScreen> {
   late final TextEditingController _slugController;
   late final TextEditingController _descriptionController;
 
+  File? _brandImage;
+
   bool _isActive = true;
+  bool _isSaving = false;
 
   bool get _isEditing => widget.brand != null;
 
@@ -82,10 +88,84 @@ class _AddBrandScreenState extends State<AddBrandScreen> {
     );
   }
 
-  void _saveBrand() {
+  Future<void> _pickBrandImage() async {
+    try {
+      final ImagePicker picker = ImagePicker();
+
+      final XFile? pickedFile = await picker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 85,
+        maxWidth: 1600,
+        maxHeight: 1600,
+      );
+
+      if (pickedFile == null) {
+        return;
+      }
+
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _brandImage = File(pickedFile.path);
+      });
+    } catch (e) {
+      if (!mounted) {
+        return;
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Unable to select brand image.',
+          ),
+        ),
+      );
+    }
+  }
+
+  void _removeBrandImage() {
+    setState(() {
+      _brandImage = null;
+    });
+  }
+
+  Future<void> _saveBrand() async {
+    FocusScope.of(context).unfocus();
+
     if (!_formKey.currentState!.validate()) {
       return;
     }
+
+    setState(() {
+      _isSaving = true;
+    });
+
+    await Future.delayed(
+      const Duration(milliseconds: 500),
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    final brand = BrandModel(
+      id: widget.brand?.id ??
+          DateTime.now()
+              .millisecondsSinceEpoch
+              .toString(),
+      name: _nameController.text.trim(),
+      slug: _slugController.text.trim(),
+      description: _descriptionController.text.trim(),
+      logoPath:
+          _brandImage?.path ?? widget.brand?.logoPath,
+      isActive: _isActive,
+    );
+
+    setState(() {
+      _isSaving = false;
+    });
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -98,7 +178,10 @@ class _AddBrandScreenState extends State<AddBrandScreen> {
       ),
     );
 
-    Navigator.pop(context);
+    Navigator.pop(
+      context,
+      brand,
+    );
   }
 
   void _cancel() {
@@ -115,7 +198,8 @@ class _AddBrandScreenState extends State<AddBrandScreen> {
           child: Form(
             key: _formKey,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment:
+                  CrossAxisAlignment.start,
               children: [
                 TextButton.icon(
                   onPressed: _cancel,
@@ -127,7 +211,8 @@ class _AddBrandScreenState extends State<AddBrandScreen> {
                     'Back',
                   ),
                   style: TextButton.styleFrom(
-                    foregroundColor: AppColors.textGrey,
+                    foregroundColor:
+                        AppColors.textGrey,
                     padding: EdgeInsets.zero,
                   ),
                 ),
@@ -199,7 +284,8 @@ class _AddBrandScreenState extends State<AddBrandScreen> {
                       children: [
                         Expanded(
                           flex: 3,
-                          child: _buildBrandDetails(),
+                          child:
+                              _buildBrandDetails(),
                         ),
 
                         const SizedBox(
@@ -208,7 +294,8 @@ class _AddBrandScreenState extends State<AddBrandScreen> {
 
                         Expanded(
                           flex: 2,
-                          child: _buildSideSection(),
+                          child:
+                              _buildSideSection(),
                         ),
                       ],
                     );
@@ -234,6 +321,10 @@ class _AddBrandScreenState extends State<AddBrandScreen> {
                       child: _buildActions(),
                     );
                   },
+                ),
+
+                const SizedBox(
+                  height: 40,
                 ),
               ],
             ),
@@ -303,7 +394,14 @@ class _AddBrandScreenState extends State<AddBrandScreen> {
       children: [
         BrandImagePicker(
           title: 'Brand Logo',
-          imagePath: widget.brand?.logoPath,
+          imagePath:
+              _brandImage?.path ??
+              widget.brand?.logoPath,
+          onPickImage: _pickBrandImage,
+          onRemoveImage:
+              _brandImage == null
+                  ? null
+                  : _removeBrandImage,
         ),
 
         const SizedBox(

@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:shop_aura/frontend/theme/app_colors.dart';
 
 class CategoryImagePicker extends StatelessWidget {
@@ -128,22 +129,40 @@ class CategoryImagePicker extends StatelessWidget {
   }
 
   Widget _buildImagePreview() {
+    final path = imagePath!;
+
+    final isNetworkImage =
+        path.startsWith('http://') ||
+        path.startsWith('https://');
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(13),
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Image.network(
-            imagePath!,
-            fit: BoxFit.cover,
-            errorBuilder: (
-              context,
-              error,
-              stackTrace,
-            ) {
-              return _buildImageError();
-            },
-          ),
+          isNetworkImage
+              ? Image.network(
+                  path,
+                  fit: BoxFit.cover,
+                  errorBuilder: (
+                    context,
+                    error,
+                    stackTrace,
+                  ) {
+                    return _buildImageError();
+                  },
+                )
+              : Image.file(
+                  File(path),
+                  fit: BoxFit.cover,
+                  errorBuilder: (
+                    context,
+                    error,
+                    stackTrace,
+                  ) {
+                    return _buildImageError();
+                  },
+                ),
 
           Positioned(
             right: 12,
@@ -177,6 +196,29 @@ class CategoryImagePicker extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+            ),
+          ),
+
+          Positioned(
+            left: 12,
+            bottom: 12,
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 7,
+              ),
+              decoration: BoxDecoration(
+                color: Colors.black.withOpacity(0.55),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const Text(
+                'Tap to change image',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),
