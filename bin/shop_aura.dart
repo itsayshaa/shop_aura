@@ -45,7 +45,7 @@ Future<void> main() async {
   router.mount('/coupon/', CouponRoutes().router.call);
   router.mount('/staff/', StaffRoutes().router.call);
   router.mount('/review/', AdminReviewRoutes().router.call);
-  router.mount('/admin/policy/', policyRoutes().call);
+  router.mount('/policies', policyRoutes().call);
 
   router.mount('/admin/settings/', AdminSettingsRoutes().router.call);
   router.mount('/admin/about/', AdminAboutRoutes().router.call);

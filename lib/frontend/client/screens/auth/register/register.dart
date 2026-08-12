@@ -1,6 +1,10 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shop_aura/frontend/client/screens/home_screen.dart';
+import 'package:shop_aura/frontend/client/screens/policies/policyDetails.dart';
+import 'package:shop_aura/frontend/client/screens/policies/policyPage.dart';
 import 'package:shop_aura/frontend/services/authService.dart';
 import 'package:shop_aura/frontend/theme/app_colors.dart';
 import 'package:shop_aura/frontend/client/screens/widgets/auth/auth_text_field.dart';
@@ -142,6 +146,11 @@ class _RegisterPage extends State<RegisterPage> {
                                 icon: Icons.person_outline,
                                 controller: _nameController,
                                 keyboardType: TextInputType.text,
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.allow(
+                                    RegExp(r'[a-zA-Z]')
+                                  )
+                                ],
                                 validator: (v) {
                                   if (v == null || v.isEmpty)
                                     return "Full name is required";
@@ -232,7 +241,6 @@ class _RegisterPage extends State<RegisterPage> {
                                               color: AppColors.border,
                                             ),
 
-
                                             Expanded(
                                               child: TextField(
                                                 controller: _phoneController,
@@ -244,15 +252,18 @@ class _RegisterPage extends State<RegisterPage> {
                                                 },
                                                 decoration:
                                                     const InputDecoration(
+                                                      filled: true,
+                                                      fillColor: AppColors.background,
                                                       hintText: "Phone Number",
                                                       hintStyle: TextStyle(
                                                         color:
                                                             AppColors.textSoft,
                                                       ),
-                                                      contentPadding: EdgeInsets.symmetric(
-                                                        horizontal: 0,
-                                                        vertical: 10
-                                                      ),
+                                                      contentPadding:
+                                                          EdgeInsets.symmetric(
+                                                            horizontal: 0,
+                                                            vertical: 10,
+                                                          ),
                                                       border: InputBorder.none,
                                                       enabledBorder:
                                                           InputBorder.none,
@@ -265,8 +276,7 @@ class _RegisterPage extends State<RegisterPage> {
                                                     ),
                                               ),
                                             ),
-                                            SizedBox(width: 10,)
-
+                                            SizedBox(width: 10),
                                           ],
                                         ),
                                       ),
@@ -329,14 +339,41 @@ class _RegisterPage extends State<RegisterPage> {
                                 controlAffinity:
                                     ListTileControlAffinity.leading,
                                 dense: true,
-                                visualDensity: VisualDensity(horizontal: -2),
+                                visualDensity: const VisualDensity(
+                                  horizontal: -2,
+                                ),
                                 horizontalTitleGap: 4,
-                                title: Text(
-                                  "I agree to the Terms & Conditions",
-                                  style: TextStyle(
-                                    color: Colors.black,
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w500,
+                                title: RichText(
+                                  text: TextSpan(
+                                    children: [
+                                      const TextSpan(
+                                        text: "I agree to the ",
+                                        style: TextStyle(
+                                          color: Colors.black,
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                      TextSpan(
+                                        text: "Terms & Conditions",
+                                        style: const TextStyle(
+                                          color: AppColors.accent,
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w600,
+                                          decoration: TextDecoration.underline,
+                                        ),
+                                        recognizer: TapGestureRecognizer()
+                                          ..onTap = () {
+                                            Navigator.push(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder: (context) =>
+                                                     TermsAndConditionsScreen(),
+                                              ),
+                                            );
+                                          },
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
