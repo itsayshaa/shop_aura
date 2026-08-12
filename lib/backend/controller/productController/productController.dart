@@ -9,20 +9,49 @@ import 'package:shop_aura/backend/models/client/productModel.dart';
 
 Future<Response> getProducts(Request request) async {
   try {
-
     print("Connected: ${MongoService.db?.isConnected}");
 
-final products = await MongoService.products.find().take(1).toList();
+    final products = await MongoService.products.find().toList();
 
-print(products);
+    final jsonProducts = products.map((product) {
+      return {
+        ...product,
+
+        '_id': product['_id'] is ObjectId
+            ? product['_id'].toHexString()
+            : product['_id']?.toString(),
+
+        'categoryId': product['categoryId'] is ObjectId
+            ? product['categoryId'].toHexString()
+            : product['categoryId']?.toString(),
+
+        'createdAt': product['createdAt'] is DateTime
+            ? product['createdAt'].toIso8601String()
+            : product['createdAt']?.toString(),
+
+        'updatedAt': product['updatedAt'] is DateTime
+            ? product['updatedAt'].toIso8601String()
+            : product['updatedAt']?.toString(),
+      };
+    }).toList();
+
     return Response.ok(
-      jsonEncode(products),
-      headers: {"Content-Type": "application/json"},
+      jsonEncode(jsonProducts),
+      headers: {
+        "Content-Type": "application/json",
+      },
     );
   } catch (e) {
+    print("GET PRODUCTS ERROR: $e");
+
     return Response.internalServerError(
-      body: jsonEncode({"success": false, "message": e.toString()}),
-      headers: {"Content-Type": "application/json"},
+      body: jsonEncode({
+        "success": false,
+        "message": e.toString(),
+      }),
+      headers: {
+        "Content-Type": "application/json",
+      },
     );
   }
 }

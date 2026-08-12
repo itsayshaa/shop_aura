@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 
 import 'package:shop_aura/frontend/admin/widgets/products/product_dropdown_field.dart';
 import 'package:shop_aura/frontend/admin/widgets/products/product_dynamic_list.dart';
@@ -96,11 +95,11 @@ class _AddProductScreenState extends State<AddProductScreen> {
 
     super.dispose();
   }
+Future<void> _addItem(List<String> list, String title) async {
+  final controller = TextEditingController();
 
-  void _addItem(List<String> list, String title) {
-    final controller = TextEditingController();
-
-    showDialog(
+  try {
+    final value = await showDialog<String>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
@@ -108,27 +107,31 @@ class _AddProductScreenState extends State<AddProductScreen> {
           content: TextField(
             controller: controller,
             autofocus: true,
-            decoration: InputDecoration(hintText: 'Enter $title'),
+            decoration: InputDecoration(
+              hintText: 'Enter $title',
+            ),
           ),
           actions: [
             TextButton(
               onPressed: () {
-                Navigator.pop(dialogContext);
+                // Remove focus before closing the dialog.
+                FocusScope.of(dialogContext).unfocus();
+
+                Navigator.of(dialogContext).pop();
               },
               child: const Text('Cancel'),
             ),
 
             ElevatedButton(
               onPressed: () {
-                final value = controller.text.trim();
+                final text = controller.text.trim();
 
-                if (value.isNotEmpty) {
-                  setState(() {
-                    list.add(value);
-                  });
-                }
+                // Remove keyboard/focus first.
+                FocusScope.of(dialogContext).unfocus();
 
-                Navigator.pop(dialogContext);
+                Navigator.of(dialogContext).pop(
+                  text.isEmpty ? null : text,
+                );
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
@@ -139,67 +142,147 @@ class _AddProductScreenState extends State<AddProductScreen> {
           ],
         );
       },
-    ).whenComplete(controller.dispose);
-  }
+    );
 
-  void _saveProduct() {
-    if (!_formKey.currentState!.validate()) {
-      return;
+    // Wait one frame after the dialog has disappeared.
+    await Future<void>.delayed(Duration.zero);
+
+    if (!mounted) return;
+
+    if (value != null && value.isNotEmpty) {
+      setState(() {
+        list.add(value);
+      });
     }
-
-    final product = <String, dynamic>{
-      'name': _nameController.text.trim(),
-
-      'category': _selectedCategory,
-
-      'brand': _selectedBrand,
-
-      'price': double.tryParse(_priceController.text.trim()) ?? 0,
-
-      'stock': int.tryParse(_stockController.text.trim()) ?? 0,
-
-      'status': _isActive ? 'Active' : 'Inactive',
-
-      'slug': _slugController.text.trim(),
-
-      'shortDescription': _shortDescriptionController.text.trim(),
-
-      'description': _descriptionController.text.trim(),
-
-      'discountPrice':
-          double.tryParse(_discountPriceController.text.trim()) ?? 0,
-
-      'costPrice': double.tryParse(_costPriceController.text.trim()) ?? 0,
-
-      'sku': _skuController.text.trim(),
-
-      'barcode': _barcodeController.text.trim(),
-
-      'colors': List<String>.from(_colors),
-
-      'sizes': List<String>.from(_sizes),
-
-      'features': List<String>.from(_features),
-
-      'tags': List<String>.from(_tags),
-
-      'measurementType': _selectedMeasurementType,
-
-      'measurementValue':
-          double.tryParse(_measurementValueController.text.trim()) ?? 0,
-
-      'measurementUnit': _selectedMeasurementUnit,
-
-      'freeDelivery': _freeDelivery,
-
-      'cashOnDelivery': _cashOnDelivery,
-
-      'returnAvailable': _returnAvailable,
-    };
-
-    Navigator.pop(context, product);
+  } finally {
+    // Dispose only after the dialog is completely finished.
+    controller.dispose();
+  }
+}
+String? _selectedCategoryId =
+    '6a6c41b4283c9f5fcd2deb64';
+void _saveProduct() {
+  if (!_formKey.currentState!.validate()) {
+    return;
   }
 
+  if (_selectedCategoryId == null ||
+      _selectedCategoryId!.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Please select a category',
+        ),
+      ),
+    );
+
+    return;
+  }
+
+  final product = <String, dynamic>{
+    'name': _nameController.text.trim(),
+
+    // MongoDB Category ObjectId
+    'categoryId': _selectedCategoryId,
+
+    'brand': _selectedBrand,
+
+    'description':
+        _descriptionController.text.trim(),
+
+    'price':
+        double.tryParse(
+          _priceController.text.trim(),
+        ) ??
+        0,
+
+    'stock':
+        int.tryParse(
+          _stockController.text.trim(),
+        ) ??
+        0,
+
+    'status':
+        _isActive
+            ? 'Active'
+            : 'Inactive',
+
+    'discount':
+        double.tryParse(
+          _discountPriceController.text.trim(),
+        ) ??
+        0,
+
+    'costPrice':
+        double.tryParse(
+          _costPriceController.text.trim(),
+        ) ??
+        0,
+
+    'sku':
+        _skuController.text.trim(),
+
+    'barcode':
+        _barcodeController.text.trim(),
+
+    // Dynamic colors
+    'colors':
+        List<String>.from(_colors),
+
+    // Dynamic sizes
+    'sizes':
+        List<String>.from(_sizes),
+
+    'features':
+        List<String>.from(_features),
+
+    'tags':
+        List<String>.from(_tags),
+
+    'weight':
+        _measurementValueController.text.trim(),
+
+    'measurementType':
+        _selectedMeasurementType,
+
+    'measurementUnit':
+        _selectedMeasurementUnit,
+
+    'freeDelivery':
+        _freeDelivery,
+
+    'cashOnDelivery':
+        _cashOnDelivery,
+
+    'returnAvailable':
+        _returnAvailable,
+
+    'isActive':
+        _isActive,
+
+    'isTrending':
+        false,
+
+    'rating':
+        0,
+
+    'reviews':
+        0,
+
+    // For now
+    'images': [],
+  };
+
+  print('================================');
+  print('PRODUCT TO SEND');
+  print(product);
+  print('================================');
+
+  Navigator.pop(
+    context,
+    product,
+  );
+}
   @override
   Widget build(BuildContext context) {
     return Scaffold(

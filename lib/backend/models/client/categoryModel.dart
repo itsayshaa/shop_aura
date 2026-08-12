@@ -6,11 +6,13 @@ class CategoryModel {
   String description;
   String? parentCategories;
   String status;
+  String icon;
   DateTime? createdAt;
   DateTime? updatedAt;
 
   CategoryModel({
     this.id,
+    this.icon = "category",
     required this.categoriesName,
     required this.categoriesImage,
     required this.description,
@@ -34,6 +36,8 @@ class CategoryModel {
 
       parentCategories: json["parentCategories"]?.toString(),
 
+      icon: json["icon"]?.toString() ?? "category",
+
       status: json["status"] ?? "",
 
       createdAt: json["createdAt"] != null
@@ -54,6 +58,7 @@ class CategoryModel {
       "description": description,
       "parentCategories": parentCategories,
       "status": status,
+      "icon":icon,
       "createdAt": createdAt?.toIso8601String(),
       "updatedAt": updatedAt?.toIso8601String(),
     };

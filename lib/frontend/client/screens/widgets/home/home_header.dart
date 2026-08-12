@@ -3,7 +3,6 @@ import 'package:shop_aura/frontend/client/screens/auth/login/login.dart';
 import 'package:shop_aura/frontend/theme/app_colors.dart';
 import 'package:shop_aura/frontend/client/screens/cart_screen.dart';
 import 'package:shop_aura/frontend/client/screens/profilescreen.dart';
-import 'package:shop_aura/frontend/services/cart_service.dart';
 import 'package:shop_aura/main.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -76,14 +75,31 @@ class _HomeHeaderState extends State<HomeHeader> {
           ),
 
           GestureDetector(
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const CartScreen(),
-                ),
-              );
-            },
+            onTap: () async {
+  final prefs = await SharedPreferences.getInstance();
+  final userId = prefs.getString('userId');
+
+  if (userId == null || userId.isEmpty) {
+    if (!context.mounted) return;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const LoginPage(),
+      ),
+    );
+    return;
+  }
+
+  if (!context.mounted) return;
+
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => const CartScreen(),
+    ),
+  );
+},
             child: Stack(
               clipBehavior: Clip.none,
               children: [
@@ -153,14 +169,31 @@ class _HomeHeaderState extends State<HomeHeader> {
                 Icons.person_outline_rounded,
               ),
               color: AppColors.primary,
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const ProfileScreen(),
-                  ),
-                );
-              },
+              onPressed: () async {
+  final prefs = await SharedPreferences.getInstance();
+  final userId = prefs.getString('userId');
+
+  if (userId == null || userId.isEmpty) {
+    if (!context.mounted) return;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const LoginPage(),
+      ),
+    );
+    return;
+  }
+
+  if (!context.mounted) return;
+
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => const ProfileScreen(),
+    ),
+  );
+},
             ),
           ),
         ],

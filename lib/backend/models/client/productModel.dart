@@ -91,7 +91,7 @@ Map<String, dynamic> toJson() {
     "id": id?.toHexString(),
     "categoryId": categoryId?.toHexString(),
     "categoryName": categoryName,
-    "productName": productName,
+    "name": productName,
     "brand": brand,
     "description": description,
     "productImage": productImage,

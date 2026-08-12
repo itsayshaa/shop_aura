@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shop_aura/backend/models/client/categoryModel.dart';
 import 'package:shop_aura/frontend/theme/app_colors.dart';
+import 'iconData.dart';
 
 class CategorySection extends StatefulWidget {
   final List<CategoryModel> categories;
@@ -46,21 +47,15 @@ class _CategorySectionState extends State<CategorySection> {
                   height: 60,
                   width: 60,
                   decoration: BoxDecoration(
-                    color: isSelected
-                        ? AppColors.primary
-                        : AppColors.surface,
+                    color: isSelected ? AppColors.primary : AppColors.surface,
                     borderRadius: BorderRadius.circular(30),
                     border: Border.all(
-                      color: isSelected
-                          ? AppColors.primary
-                          : AppColors.border,
+                      color: isSelected ? AppColors.primary : AppColors.border,
                     ),
                   ),
                   child: Icon(
-                    Icons.category,
-                    color: isSelected
-                        ? Colors.white
-                        : AppColors.primary,
+                    CategoryIconMapper.iconFor(category.icon),
+                    color: isSelected ? Colors.white : AppColors.primary,
                     size: 28,
                   ),
                 ),
@@ -81,7 +76,6 @@ class _CategorySectionState extends State<CategorySection> {
                           : FontWeight.w500,
                       color: isSelected
                           ? AppColors.primary
-                          
                           : AppColors.textSoft,
                     ),
                   ),
