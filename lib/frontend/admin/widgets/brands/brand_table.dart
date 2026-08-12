@@ -5,11 +5,10 @@ import 'package:shop_aura/frontend/admin/widgets/brands/brand_action_buttons.dar
 import 'package:shop_aura/frontend/admin/widgets/brands/brand_status_badge.dart';
 import 'package:shop_aura/frontend/theme/app_colors.dart';
 
-class BrandTable extends StatelessWidget {
+class BrandTable extends StatefulWidget {
   final List<BrandModel> brands;
 
   final ValueChanged<BrandModel> onEdit;
-
   final ValueChanged<BrandModel> onDelete;
 
   const BrandTable({
@@ -20,64 +19,68 @@ class BrandTable extends StatelessWidget {
   });
 
   @override
+  State<BrandTable> createState() => _BrandTableState();
+}
+
+class _BrandTableState extends State<BrandTable> {
+  late List<BrandModel> _brands;
+
+  @override
+  void initState() {
+    super.initState();
+    _brands = List<BrandModel>.from(widget.brands);
+  }
+
+  @override
+  void didUpdateWidget(covariant BrandTable oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.brands != widget.brands) {
+      _brands = List<BrandModel>.from(widget.brands);
+    }
+  }
+
+  void _handleEdit(BrandModel brand) {
+    widget.onEdit(brand);
+  }
+
+  void _handleDelete(BrandModel brand) {
+    widget.onDelete(brand);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    if (brands.isEmpty) {
+    if (_brands.isEmpty) {
       return _buildEmptyState();
     }
 
     return LayoutBuilder(
-      builder: (
-        context,
-        constraints,
-      ) {
+      builder: (context, constraints) {
         final tableWidth =
-            constraints.maxWidth < 950
-                ? 950.0
-                : constraints.maxWidth;
+            constraints.maxWidth < 950 ? 950.0 : constraints.maxWidth;
 
         return Container(
-          width:
-              double.infinity,
-          decoration:
-              BoxDecoration(
-            color:
-                Colors.white,
-            borderRadius:
-                BorderRadius
-                    .circular(
-              18,
-            ),
-            border:
-                Border.all(
-              color:
-                  Colors.grey
-                      .shade200,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: Colors.grey.shade200,
             ),
           ),
-          child:
-              ClipRRect(
-            borderRadius:
-                BorderRadius
-                    .circular(
-              18,
-            ),
-            child:
-                SingleChildScrollView(
-              scrollDirection:
-                  Axis.horizontal,
-              child:
-                  SizedBox(
-                width:
-                    tableWidth,
-                child:
-                    Column(
-                  mainAxisSize:
-                      MainAxisSize.min,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(
+                width: tableWidth,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     _buildTableHeader(),
 
-                    ...brands.map(
-                      _buildBrandRow,
+                    ..._brands.map(
+                      (brand) => _buildBrandRow(brand),
                     ),
                   ],
                 ),
@@ -92,63 +95,41 @@ class BrandTable extends StatelessWidget {
   Widget _buildTableHeader() {
     return Container(
       height: 62,
-      padding:
-          const EdgeInsets
-              .symmetric(
+      padding: const EdgeInsets.symmetric(
         horizontal: 22,
       ),
-      color:
-          const Color(
-        0xFFF9F9FA,
-      ),
-      child:
-          const Row(
+      color: const Color(0xFFF9F9FA),
+      child: const Row(
         children: [
           Expanded(
             flex: 3,
-            child:
-                _TableHeaderText(
-              text:
-                  'BRAND',
+            child: _TableHeaderText(
+              text: 'BRAND',
             ),
           ),
-
           Expanded(
             flex: 2,
-            child:
-                _TableHeaderText(
-              text:
-                  'SLUG',
+            child: _TableHeaderText(
+              text: 'SLUG',
             ),
           ),
-
           Expanded(
             flex: 3,
-            child:
-                _TableHeaderText(
-              text:
-                  'DESCRIPTION',
+            child: _TableHeaderText(
+              text: 'DESCRIPTION',
             ),
           ),
-
           Expanded(
             flex: 2,
-            child:
-                _TableHeaderText(
-              text:
-                  'STATUS',
+            child: _TableHeaderText(
+              text: 'STATUS',
             ),
           ),
-
           SizedBox(
             width: 125,
-            child:
-                _TableHeaderText(
-              text:
-                  'ACTIONS',
-              textAlign:
-                  TextAlign
-                      .center,
+            child: _TableHeaderText(
+              text: 'ACTIONS',
+              textAlign: TextAlign.center,
             ),
           ),
         ],
@@ -156,25 +137,16 @@ class BrandTable extends StatelessWidget {
     );
   }
 
-  Widget _buildBrandRow(
-    BrandModel brand,
-  ) {
+  Widget _buildBrandRow(BrandModel brand) {
     return Container(
       height: 92,
-      padding:
-          const EdgeInsets
-              .symmetric(
+      padding: const EdgeInsets.symmetric(
         horizontal: 22,
       ),
-      decoration:
-          BoxDecoration(
-        border:
-            Border(
-          top:
-              BorderSide(
-            color:
-                Colors.grey
-                    .shade200,
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(
+            color: Colors.grey.shade200,
           ),
         ),
       ),
@@ -182,10 +154,7 @@ class BrandTable extends StatelessWidget {
         children: [
           Expanded(
             flex: 3,
-            child:
-                _buildBrandInfo(
-              brand,
-            ),
+            child: _buildBrandInfo(brand),
           ),
 
           Expanded(
@@ -193,15 +162,10 @@ class BrandTable extends StatelessWidget {
             child: Text(
               brand.slug,
               maxLines: 1,
-              overflow:
-                  TextOverflow
-                      .ellipsis,
-              style:
-                  const TextStyle(
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
                 fontSize: 13,
-                color:
-                    AppColors
-                        .textGrey,
+                color: AppColors.textGrey,
               ),
             ),
           ),
@@ -209,61 +173,38 @@ class BrandTable extends StatelessWidget {
           Expanded(
             flex: 3,
             child: Text(
-              brand
-                      .description
-                      .trim()
-                      .isEmpty
+              brand.description.trim().isEmpty
                   ? 'No description'
-                  : brand
-                      .description,
+                  : brand.description,
               maxLines: 2,
-              overflow:
-                  TextOverflow
-                      .ellipsis,
-              style:
-                  const TextStyle(
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
                 fontSize: 13,
                 height: 1.4,
-                color:
-                    AppColors
-                        .textGrey,
+                color: AppColors.textGrey,
               ),
             ),
           ),
 
           Expanded(
             flex: 2,
-            child:
-                Align(
-              alignment:
-                  Alignment
-                      .centerLeft,
-              child:
-                  BrandStatusBadge(
-                isActive:
-                    brand
-                        .isActive,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: BrandStatusBadge(
+                isActive: brand.isActive,
               ),
             ),
           ),
 
           SizedBox(
             width: 125,
-            child:
-                Center(
-              child:
-                  BrandActionButtons(
-                onEdit:
-                    () {
-                  onEdit(
-                    brand,
-                  );
+            child: Center(
+              child: BrandActionButtons(
+                onEdit: () {
+                  _handleEdit(brand);
                 },
-                onDelete:
-                    () {
-                  onDelete(
-                    brand,
-                  );
+                onDelete: () {
+                  _handleDelete(brand);
                 },
               ),
             ),
@@ -273,79 +214,47 @@ class BrandTable extends StatelessWidget {
     );
   }
 
-  Widget _buildBrandInfo(
-    BrandModel brand,
-  ) {
+  Widget _buildBrandInfo(BrandModel brand) {
     final hasLogo =
-        brand.logoPath !=
-                null &&
-            brand
-                .logoPath!
-                .trim()
-                .isNotEmpty;
+        brand.logoPath != null &&
+        brand.logoPath!.trim().isNotEmpty;
 
     return Row(
       children: [
         Container(
           width: 56,
           height: 56,
-          clipBehavior:
-              Clip.antiAlias,
-          decoration:
-              BoxDecoration(
-            color:
-                AppColors
-                    .primary
-                    .withOpacity(
-              0.08,
-            ),
-            borderRadius:
-                BorderRadius
-                    .circular(
-              14,
-            ),
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: AppColors.primary.withOpacity(0.08),
+            borderRadius: BorderRadius.circular(14),
           ),
-          child:
-              hasLogo
-                  ? Image
-                      .network(
-                      brand
-                          .logoPath!,
-                      fit:
-                          BoxFit
-                              .contain,
-                      errorBuilder:
-                          (
-                        context,
-                        error,
-                        stackTrace,
-                      ) {
-                        return _buildBrandIcon();
-                      },
-                    )
-                  : _buildBrandIcon(),
+          child: hasLogo
+              ? Image.network(
+                  brand.logoPath!,
+                  fit: BoxFit.contain,
+                  errorBuilder: (
+                    context,
+                    error,
+                    stackTrace,
+                  ) {
+                    return _buildBrandIcon();
+                  },
+                )
+              : _buildBrandIcon(),
         ),
 
-        const SizedBox(
-          width: 14,
-        ),
+        const SizedBox(width: 14),
 
         Expanded(
           child: Text(
             brand.name,
             maxLines: 1,
-            overflow:
-                TextOverflow
-                    .ellipsis,
-            style:
-                const TextStyle(
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
               fontSize: 15,
-              fontWeight:
-                  FontWeight
-                      .w700,
-              color:
-                  AppColors
-                      .textDark,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textDark,
             ),
           ),
         ),
@@ -354,81 +263,53 @@ class BrandTable extends StatelessWidget {
   }
 
   Widget _buildBrandIcon() {
-    return const Icon(
-      Icons
-          .storefront_outlined,
-      size: 27,
-      color:
-          AppColors.primary,
+    return const Center(
+      child: Icon(
+        Icons.storefront_outlined,
+        size: 27,
+        color: AppColors.primary,
+      ),
     );
   }
 
   Widget _buildEmptyState() {
     return Container(
-      width:
-          double.infinity,
+      width: double.infinity,
       height: 280,
-      decoration:
-          BoxDecoration(
-        color:
-            Colors.white,
-        borderRadius:
-            BorderRadius
-                .circular(
-          18,
-        ),
-        border:
-            Border.all(
-          color:
-              Colors.grey
-                  .shade200,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: Colors.grey.shade200,
         ),
       ),
-      child:
-          const Column(
-        mainAxisAlignment:
-            MainAxisAlignment
-                .center,
+      child: const Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
-            Icons
-                .storefront_outlined,
+            Icons.storefront_outlined,
             size: 55,
-            color:
-                AppColors
-                    .textGrey,
+            color: AppColors.textGrey,
           ),
 
-          SizedBox(
-            height: 15,
-          ),
+          SizedBox(height: 15),
 
           Text(
             'No brands found',
-            style:
-                TextStyle(
+            style: TextStyle(
               fontSize: 18,
-              fontWeight:
-                  FontWeight
-                      .w700,
-              color:
-                  AppColors
-                      .textDark,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textDark,
             ),
           ),
 
-          SizedBox(
-            height: 6,
-          ),
+          SizedBox(height: 6),
 
           Text(
             'Try changing your search.',
-            style:
-                TextStyle(
+            style: TextStyle(
               fontSize: 13,
-              color:
-                  AppColors
-                      .textGrey,
+              color: AppColors.textGrey,
             ),
           ),
         ],
@@ -437,36 +318,25 @@ class BrandTable extends StatelessWidget {
   }
 }
 
-class _TableHeaderText
-    extends StatelessWidget {
+class _TableHeaderText extends StatelessWidget {
   final String text;
-
   final TextAlign textAlign;
 
   const _TableHeaderText({
     required this.text,
-    this.textAlign =
-        TextAlign.left,
+    this.textAlign = TextAlign.left,
   });
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
+  Widget build(BuildContext context) {
     return Text(
       text,
-      textAlign:
-          textAlign,
-      style:
-          const TextStyle(
+      textAlign: textAlign,
+      style: const TextStyle(
         fontSize: 11,
-        fontWeight:
-            FontWeight.w800,
-        color:
-            AppColors
-                .textGrey,
-        letterSpacing:
-            0.7,
+        fontWeight: FontWeight.w800,
+        color: AppColors.textGrey,
+        letterSpacing: 0.7,
       ),
     );
   }
