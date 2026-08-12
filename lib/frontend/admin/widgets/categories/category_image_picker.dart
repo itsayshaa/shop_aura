@@ -3,28 +3,71 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:shop_aura/frontend/theme/app_colors.dart';
 
-class CategoryImagePicker extends StatelessWidget {
+class CategoryImagePicker extends StatefulWidget {
   final String? imagePath;
-  final VoidCallback onPickImage;
+  final VoidCallback? onPickImage;
+  final ValueChanged<String?>? onImageChanged;
   final VoidCallback? onRemoveImage;
 
   const CategoryImagePicker({
     super.key,
-    required this.imagePath,
-    required this.onPickImage,
+    this.imagePath,
+    this.onPickImage,
+    this.onImageChanged,
     this.onRemoveImage,
   });
 
   @override
-  Widget build(BuildContext context) {
-    final hasImage =
-        imagePath != null && imagePath!.trim().isNotEmpty;
+  State<CategoryImagePicker> createState() =>
+      _CategoryImagePickerState();
+}
 
+class _CategoryImagePickerState
+    extends State<CategoryImagePicker> {
+  String? _imagePath;
+
+  @override
+  void initState() {
+    super.initState();
+    _imagePath = widget.imagePath;
+  }
+
+  @override
+  void didUpdateWidget(
+    covariant CategoryImagePicker oldWidget,
+  ) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.imagePath != widget.imagePath) {
+      _imagePath = widget.imagePath;
+    }
+  }
+
+  bool get _hasImage {
+    return _imagePath != null &&
+        _imagePath!.trim().isNotEmpty;
+  }
+
+  void _handlePickImage() {
+    widget.onPickImage?.call();
+  }
+
+  void _handleRemoveImage() {
+    setState(() {
+      _imagePath = null;
+    });
+
+    widget.onImageChanged?.call(null);
+    widget.onRemoveImage?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         InkWell(
-          onTap: onPickImage,
+          onTap: _handlePickImage,
           borderRadius: BorderRadius.circular(14),
           child: Container(
             width: double.infinity,
@@ -33,13 +76,13 @@ class CategoryImagePicker extends StatelessWidget {
               color: const Color(0xFFFAFAFB),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: hasImage
+                color: _hasImage
                     ? AppColors.primary.withOpacity(0.35)
                     : Colors.grey.shade300,
-                width: hasImage ? 1.5 : 1,
+                width: _hasImage ? 1.5 : 1,
               ),
             ),
-            child: hasImage
+            child: _hasImage
                 ? _buildImagePreview()
                 : _buildUploadPlaceholder(),
           ),
@@ -51,7 +94,7 @@ class CategoryImagePicker extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                hasImage
+                _hasImage
                     ? 'Category image selected'
                     : 'No category image selected',
                 maxLines: 1,
@@ -63,9 +106,9 @@ class CategoryImagePicker extends StatelessWidget {
               ),
             ),
 
-            if (hasImage && onRemoveImage != null)
+            if (_hasImage)
               TextButton.icon(
-                onPressed: onRemoveImage,
+                onPressed: _handleRemoveImage,
                 icon: const Icon(
                   Icons.delete_outline_rounded,
                   size: 18,
@@ -129,7 +172,7 @@ class CategoryImagePicker extends StatelessWidget {
   }
 
   Widget _buildImagePreview() {
-    final path = imagePath!;
+    final path = _imagePath!;
 
     final isNetworkImage =
         path.startsWith('http://') ||

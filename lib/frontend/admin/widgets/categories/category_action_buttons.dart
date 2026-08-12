@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:shop_aura/frontend/theme/app_colors.dart';
 
-class CategoryActionButtons extends StatelessWidget {
+class CategoryActionButtons extends StatefulWidget {
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
@@ -13,7 +13,63 @@ class CategoryActionButtons extends StatelessWidget {
   });
 
   @override
+  State<CategoryActionButtons> createState() =>
+      _CategoryActionButtonsState();
+}
+
+class _CategoryActionButtonsState
+    extends State<CategoryActionButtons> {
+  bool _isEditing = false;
+  bool _isDeleting = false;
+
+  Future<void> _handleEdit() async {
+    if (_isEditing || _isDeleting) return;
+
+    setState(() {
+      _isEditing = true;
+    });
+
+    try {
+      widget.onEdit();
+
+      await Future.delayed(
+        const Duration(milliseconds: 400),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isEditing = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _handleDelete() async {
+    if (_isEditing || _isDeleting) return;
+
+    setState(() {
+      _isDeleting = true;
+    });
+
+    try {
+      widget.onDelete();
+
+      await Future.delayed(
+        const Duration(milliseconds: 500),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isDeleting = false;
+        });
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final bool isBusy = _isEditing || _isDeleting;
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -21,8 +77,11 @@ class CategoryActionButtons extends StatelessWidget {
           message: 'Edit Category',
           child: _actionButton(
             icon: Icons.edit_outlined,
-            tooltipColor: AppColors.primary,
-            onPressed: onEdit,
+            iconColor: AppColors.primary,
+            backgroundColor:
+                AppColors.primary.withOpacity(0.08),
+            onPressed: isBusy ? null : _handleEdit,
+            isLoading: _isEditing,
           ),
         ),
 
@@ -32,9 +91,11 @@ class CategoryActionButtons extends StatelessWidget {
           message: 'Delete Category',
           child: _actionButton(
             icon: Icons.delete_outline_rounded,
-            tooltipColor: Colors.red,
-            isDelete: true,
-            onPressed: onDelete,
+            iconColor: Colors.red,
+            backgroundColor:
+                Colors.red.withOpacity(0.07),
+            onPressed: isBusy ? null : _handleDelete,
+            isLoading: _isDeleting,
           ),
         ),
       ],
@@ -43,26 +104,42 @@ class CategoryActionButtons extends StatelessWidget {
 
   Widget _actionButton({
     required IconData icon,
-    required Color tooltipColor,
-    required VoidCallback onPressed,
-    bool isDelete = false,
+    required Color iconColor,
+    required Color backgroundColor,
+    required VoidCallback? onPressed,
+    required bool isLoading,
   }) {
-    return Material(
-      color: isDelete
-          ? Colors.red.withOpacity(0.07)
-          : AppColors.primary.withOpacity(0.08),
-      borderRadius: BorderRadius.circular(10),
-      child: InkWell(
-        onTap: onPressed,
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 200),
+      opacity: onPressed == null ? 0.55 : 1.0,
+      child: Material(
+        color: backgroundColor,
         borderRadius: BorderRadius.circular(10),
-        child: Container(
-          width: 40,
-          height: 40,
-          alignment: Alignment.center,
-          child: Icon(
-            icon,
-            size: 20,
-            color: tooltipColor,
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(10),
+          child: SizedBox(
+            width: 40,
+            height: 40,
+            child: Center(
+              child: isLoading
+                  ? SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor:
+                            AlwaysStoppedAnimation<Color>(
+                          iconColor,
+                        ),
+                      ),
+                    )
+                  : Icon(
+                      icon,
+                      size: 20,
+                      color: iconColor,
+                    ),
+            ),
           ),
         ),
       ),

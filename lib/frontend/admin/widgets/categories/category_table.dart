@@ -5,7 +5,7 @@ import 'package:shop_aura/frontend/admin/widgets/categories/category_action_butt
 import 'package:shop_aura/frontend/admin/widgets/categories/category_status_badge.dart';
 import 'package:shop_aura/frontend/theme/app_colors.dart';
 
-class CategoryTable extends StatelessWidget {
+class CategoryTable extends StatefulWidget {
   final List<CategoryModel> categories;
   final ValueChanged<CategoryModel> onEdit;
   final ValueChanged<CategoryModel> onDelete;
@@ -18,8 +18,39 @@ class CategoryTable extends StatelessWidget {
   });
 
   @override
+  State<CategoryTable> createState() => _CategoryTableState();
+}
+
+class _CategoryTableState extends State<CategoryTable> {
+  late List<CategoryModel> _categories;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _categories = List<CategoryModel>.from(
+      widget.categories,
+    );
+  }
+
+  @override
+  void didUpdateWidget(
+    covariant CategoryTable oldWidget,
+  ) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.categories != widget.categories) {
+      setState(() {
+        _categories = List<CategoryModel>.from(
+          widget.categories,
+        );
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    if (categories.isEmpty) {
+    if (_categories.isEmpty) {
       return _buildEmptyState();
     }
 
@@ -32,17 +63,17 @@ class CategoryTable extends StatelessWidget {
           color: Colors.grey.shade200,
         ),
       ),
-      child: ClipRRect( 
+      child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          child:SizedBox(
+          child: SizedBox(
             width: 970,
             child: Column(
               children: [
                 _buildHeader(),
 
-                ...categories.map(
+                ..._categories.map(
                   (category) {
                     return _buildCategoryRow(
                       category,
@@ -51,47 +82,62 @@ class CategoryTable extends StatelessWidget {
                 ),
               ],
             ),
-          )
+          ),
         ),
       ),
     );
   }
 
-Widget _buildHeader() {
-  return Container(
-    width: double.infinity, // 320 + 180 + 150 + 150 + 130
-    height: 60,
-    color: const Color(0xFFF8F8FA),
-    padding: const EdgeInsets.symmetric(horizontal: 20),
-    child: const Row(
-      children: [
-        SizedBox(
-          width: 320,
-          child: _TableHeaderText(text: 'CATEGORY'),
-        ),
-        SizedBox(
-          width: 180,
-          child: _TableHeaderText(text: 'PARENT CATEGORY'),
-        ),
-        SizedBox(
-          width: 150,
-          child: _TableHeaderText(text: 'PRODUCTS'),
-        ),
-        SizedBox(
-          width: 150,
-          child: _TableHeaderText(text: 'STATUS'),
-        ),
-        SizedBox(
-          width: 130,
-          child: _TableHeaderText(
-            text: 'ACTIONS',
-            textAlign: TextAlign.center,
+  Widget _buildHeader() {
+    return Container(
+      width: double.infinity,
+      height: 60,
+      color: const Color(0xFFF8F8FA),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 20,
+      ),
+      child: const Row(
+        children: [
+          SizedBox(
+            width: 320,
+            child: _TableHeaderText(
+              text: 'CATEGORY',
+            ),
           ),
-        ),
-      ],
-    ),
-  );
-}
+
+          SizedBox(
+            width: 180,
+            child: _TableHeaderText(
+              text: 'PARENT CATEGORY',
+            ),
+          ),
+
+          SizedBox(
+            width: 150,
+            child: _TableHeaderText(
+              text: 'PRODUCTS',
+            ),
+          ),
+
+          SizedBox(
+            width: 150,
+            child: _TableHeaderText(
+              text: 'STATUS',
+            ),
+          ),
+
+          SizedBox(
+            width: 130,
+            child: _TableHeaderText(
+              text: 'ACTIONS',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildCategoryRow(
     CategoryModel category,
   ) {
@@ -126,9 +172,10 @@ Widget _buildHeader() {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 13,
-                color: category.parentName == 'No Parent'
-                    ? AppColors.textGrey
-                    : AppColors.textDark,
+                color:
+                    category.parentName == 'No Parent'
+                        ? AppColors.textGrey
+                        : AppColors.textDark,
                 fontWeight:
                     category.parentName == 'No Parent'
                         ? FontWeight.w400
@@ -137,7 +184,7 @@ Widget _buildHeader() {
             ),
           ),
 
-            SizedBox(
+          SizedBox(
             width: 150,
             child: Row(
               children: [
@@ -146,12 +193,10 @@ Widget _buildHeader() {
                   height: 36,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(
-                      0.08,
-                    ),
-                    borderRadius: BorderRadius.circular(
-                      10,
-                    ),
+                    color: AppColors.primary
+                        .withOpacity(0.08),
+                    borderRadius:
+                        BorderRadius.circular(10),
                   ),
                   child: Text(
                     '${category.productCount}',
@@ -177,7 +222,7 @@ Widget _buildHeader() {
           ),
 
           SizedBox(
-            width:150,
+            width: 150,
             child: CategoryStatusBadge(
               isActive: category.isActive,
             ),
@@ -188,10 +233,10 @@ Widget _buildHeader() {
             child: Center(
               child: CategoryActionButtons(
                 onEdit: () {
-                  onEdit(category);
+                  widget.onEdit(category);
                 },
                 onDelete: () {
-                  onDelete(category);
+                  widget.onDelete(category);
                 },
               ),
             ),
@@ -251,43 +296,90 @@ Widget _buildHeader() {
   Widget _buildCategoryImage(
     CategoryModel category,
   ) {
+    final imagePath = category.imagePath;
+
     final hasImage =
-        category.imagePath != null &&
-        category.imagePath!.trim().isNotEmpty;
+        imagePath != null &&
+        imagePath.trim().isNotEmpty;
+
+    if (!hasImage) {
+      return _buildImagePlaceholder();
+    }
+
+    final isNetworkImage =
+        imagePath.startsWith('http://') ||
+        imagePath.startsWith('https://');
+
+    if (!isNetworkImage) {
+      return _buildImagePlaceholder();
+    }
 
     return Container(
       width: 52,
       height: 52,
       decoration: BoxDecoration(
-        color: AppColors.primary.withOpacity(
-          0.08,
-        ),
-        borderRadius: BorderRadius.circular(
-          13,
-        ),
+        color: AppColors.primary.withOpacity(0.08),
+        borderRadius: BorderRadius.circular(13),
       ),
       clipBehavior: Clip.antiAlias,
-      child: hasImage
-          ? Image.network(
-              category.imagePath!,
-              fit: BoxFit.cover,
-              errorBuilder: (
-                context,
-                error,
-                stackTrace,
-              ) {
-                return const Icon(
-                  Icons.category_outlined,
-                  color: AppColors.primary,
-                  size: 25,
-                );
-              },
-            )
-          : const Icon(
-              Icons.category_outlined,
-              color: AppColors.primary,
-              size: 25,
-            ),
+      child: Image.network(
+        imagePath,
+        fit: BoxFit.cover,
+        errorBuilder: (
+          context,
+          error,
+          stackTrace,
+        ) {
+          return _buildImagePlaceholder();
+        },
+        loadingBuilder: (
+          context,
+          child,
+          loadingProgress,
+        ) {
+          if (loadingProgress == null) {
+            return child;
+          }
+
+          return _buildImageLoading();
+        },
+      ),
+    );
+  }
+
+  Widget _buildImagePlaceholder() {
+    return Container(
+      width: 52,
+      height: 52,
+      decoration: BoxDecoration(
+        color: AppColors.primary.withOpacity(0.08),
+        borderRadius: BorderRadius.circular(13),
+      ),
+      child: const Icon(
+        Icons.category_outlined,
+        color: AppColors.primary,
+        size: 25,
+      ),
+    );
+  }
+
+  Widget _buildImageLoading() {
+    return Container(
+      width: 52,
+      height: 52,
+      decoration: BoxDecoration(
+        color: AppColors.primary.withOpacity(0.08),
+        borderRadius: BorderRadius.circular(13),
+      ),
+      alignment: Alignment.center,
+      child: const SizedBox(
+        width: 20,
+        height: 20,
+        child: CircularProgressIndicator(
+          strokeWidth: 2,
+          color: AppColors.primary,
+        ),
+      ),
     );
   }
 
@@ -297,9 +389,7 @@ Widget _buildHeader() {
       height: 300,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(
-          16,
-        ),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: Colors.grey.shade200,
         ),
