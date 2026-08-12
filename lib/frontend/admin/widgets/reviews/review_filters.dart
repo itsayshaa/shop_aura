@@ -3,30 +3,143 @@ import 'package:flutter/material.dart';
 import 'package:shop_aura/frontend/admin/models/review_model.dart';
 import 'package:shop_aura/frontend/theme/app_colors.dart';
 
-class ReviewFilters extends StatelessWidget {
-  final TextEditingController searchController;
+class ReviewFilters extends StatefulWidget {
+  final TextEditingController? searchController;
 
-  final String searchText;
-  final ReviewStatus? selectedStatus;
-  final double? selectedRating;
+  final String? initialSearchText;
+  final ReviewStatus? initialSelectedStatus;
+  final double? initialSelectedRating;
 
-  final ValueChanged<String> onSearchChanged;
-  final ValueChanged<ReviewStatus?> onStatusChanged;
-  final ValueChanged<double?> onRatingChanged;
+  final ValueChanged<String>? onSearchChanged;
+  final ValueChanged<ReviewStatus?>? onStatusChanged;
+  final ValueChanged<double?>? onRatingChanged;
 
-  final VoidCallback onClear;
+  final VoidCallback? onClear;
 
   const ReviewFilters({
     super.key,
-    required this.searchController,
-    required this.searchText,
-    required this.selectedStatus,
-    required this.selectedRating,
-    required this.onSearchChanged,
-    required this.onStatusChanged,
-    required this.onRatingChanged,
-    required this.onClear,
+    this.searchController,
+    this.initialSearchText,
+    this.initialSelectedStatus,
+    this.initialSelectedRating,
+    this.onSearchChanged,
+    this.onStatusChanged,
+    this.onRatingChanged,
+    this.onClear,
   });
+
+  @override
+  State<ReviewFilters> createState() => _ReviewFiltersState();
+}
+
+class _ReviewFiltersState extends State<ReviewFilters> {
+  late TextEditingController _searchController;
+
+  String _searchText = '';
+  ReviewStatus? _selectedStatus;
+  double? _selectedRating;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _searchText = widget.initialSearchText ?? '';
+    _selectedStatus = widget.initialSelectedStatus;
+    _selectedRating = widget.initialSelectedRating;
+
+    _searchController =
+        widget.searchController ??
+        TextEditingController(
+          text: _searchText,
+        );
+
+    _searchController.addListener(_handleSearchControllerChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant ReviewFilters oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (widget.searchController != oldWidget.searchController) {
+      _searchController.removeListener(
+        _handleSearchControllerChanged,
+      );
+
+      if (widget.searchController != null) {
+        _searchController =
+            widget.searchController!;
+      }
+
+      _searchController.addListener(
+        _handleSearchControllerChanged,
+      );
+    }
+  }
+
+  void _handleSearchControllerChanged() {
+    final value = _searchController.text;
+
+    if (_searchText == value) {
+      return;
+    }
+
+    setState(() {
+      _searchText = value;
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchController.removeListener(
+      _handleSearchControllerChanged,
+    );
+
+    if (widget.searchController == null) {
+      _searchController.dispose();
+    }
+
+    super.dispose();
+  }
+
+  void _handleSearchChanged(String value) {
+    setState(() {
+      _searchText = value;
+    });
+
+    widget.onSearchChanged?.call(value);
+  }
+
+  void _handleStatusChanged(ReviewStatus? status) {
+    setState(() {
+      _selectedStatus = status;
+    });
+
+    widget.onStatusChanged?.call(status);
+  }
+
+  void _handleRatingChanged(double? rating) {
+    setState(() {
+      _selectedRating = rating;
+    });
+
+    widget.onRatingChanged?.call(rating);
+  }
+
+  void _clearFilters() {
+    _searchController.clear();
+
+    setState(() {
+      _searchText = '';
+      _selectedStatus = null;
+      _selectedRating = null;
+    });
+
+    widget.onSearchChanged?.call('');
+    widget.onStatusChanged?.call(null);
+    widget.onRatingChanged?.call(null);
+
+    widget.onClear?.call();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +160,9 @@ class ReviewFilters extends StatelessWidget {
     );
   }
 
+  // ------------------------------------------------------------
+  // MOBILE
+  // ------------------------------------------------------------
 
   Widget _buildMobileLayout() {
     return _buildContainer(
@@ -83,6 +199,10 @@ class ReviewFilters extends StatelessWidget {
     );
   }
 
+  // ------------------------------------------------------------
+  // TABLET
+  // ------------------------------------------------------------
+
   Widget _buildTabletLayout() {
     return _buildContainer(
       padding: const EdgeInsets.all(16),
@@ -115,6 +235,9 @@ class ReviewFilters extends StatelessWidget {
     );
   }
 
+  // ------------------------------------------------------------
+  // DESKTOP
+  // ------------------------------------------------------------
 
   Widget _buildDesktopLayout() {
     return _buildContainer(
@@ -148,28 +271,33 @@ class ReviewFilters extends StatelessWidget {
     );
   }
 
+  // ------------------------------------------------------------
+  // SEARCH
+  // ------------------------------------------------------------
+
   Widget _buildSearchField() {
     return SizedBox(
       height: 50,
       child: TextField(
-        controller: searchController,
-        onChanged: onSearchChanged,
+        controller: _searchController,
+        onChanged: _handleSearchChanged,
         textInputAction: TextInputAction.search,
         maxLines: 1,
         decoration: InputDecoration(
-          hintText: 'Search customer, product or review...',
+          hintText:
+              'Search customer, product or review...',
 
           prefixIcon: const Icon(
             Icons.search_rounded,
             size: 21,
           ),
 
-          suffixIcon: searchText.isNotEmpty
+          suffixIcon: _searchText.isNotEmpty
               ? IconButton(
                   tooltip: 'Clear search',
                   onPressed: () {
-                    searchController.clear();
-                    onSearchChanged('');
+                    _searchController.clear();
+                    _handleSearchChanged('');
                   },
                   icon: const Icon(
                     Icons.close_rounded,
@@ -181,7 +309,8 @@ class ReviewFilters extends StatelessWidget {
           filled: true,
           fillColor: const Color(0xFFF9F9FA),
 
-          contentPadding: const EdgeInsets.symmetric(
+          contentPadding:
+              const EdgeInsets.symmetric(
             horizontal: 14,
           ),
 
@@ -193,17 +322,20 @@ class ReviewFilters extends StatelessWidget {
     );
   }
 
+  // ------------------------------------------------------------
+  // RATING DROPDOWN
+  // ------------------------------------------------------------
+
   Widget _buildRatingDropdown() {
     final String currentValue =
-        selectedRating == null
+        _selectedRating == null
             ? 'all'
-            : selectedRating!.toInt().toString();
+            : _selectedRating!.toInt().toString();
 
     return SizedBox(
       height: 50,
       child: DropdownButtonFormField<String>(
         initialValue: currentValue,
-
         isExpanded: true,
 
         decoration: _filterDecoration(
@@ -240,11 +372,11 @@ class ReviewFilters extends StatelessWidget {
 
         onChanged: (value) {
           if (value == null || value == 'all') {
-            onRatingChanged(null);
+            _handleRatingChanged(null);
             return;
           }
 
-          onRatingChanged(
+          _handleRatingChanged(
             double.tryParse(value),
           );
         },
@@ -252,15 +384,18 @@ class ReviewFilters extends StatelessWidget {
     );
   }
 
+  // ------------------------------------------------------------
+  // STATUS DROPDOWN
+  // ------------------------------------------------------------
+
   Widget _buildStatusDropdown() {
     final String currentValue =
-        _statusToValue(selectedStatus);
+        _statusToValue(_selectedStatus);
 
     return SizedBox(
       height: 50,
       child: DropdownButtonFormField<String>(
         initialValue: currentValue,
-
         isExpanded: true,
 
         decoration: _filterDecoration(
@@ -288,13 +423,17 @@ class ReviewFilters extends StatelessWidget {
         ],
 
         onChanged: (value) {
-          onStatusChanged(
+          _handleStatusChanged(
             _valueToStatus(value),
           );
         },
       ),
     );
   }
+
+  // ------------------------------------------------------------
+  // STATUS HELPERS
+  // ------------------------------------------------------------
 
   String _statusToValue(
     ReviewStatus? status,
@@ -333,11 +472,15 @@ class ReviewFilters extends StatelessWidget {
     }
   }
 
+  // ------------------------------------------------------------
+  // CLEAR BUTTON
+  // ------------------------------------------------------------
+
   Widget _buildClearButton() {
     return SizedBox(
       height: 50,
       child: OutlinedButton.icon(
-        onPressed: onClear,
+        onPressed: _clearFilters,
 
         icon: const Icon(
           Icons.refresh_rounded,
@@ -351,7 +494,8 @@ class ReviewFilters extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.primary,
 
-          padding: const EdgeInsets.symmetric(
+          padding:
+              const EdgeInsets.symmetric(
             horizontal: 18,
           ),
 
@@ -360,7 +504,8 @@ class ReviewFilters extends StatelessWidget {
           ),
 
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(13),
+            borderRadius:
+                BorderRadius.circular(13),
           ),
 
           textStyle: const TextStyle(
@@ -371,6 +516,10 @@ class ReviewFilters extends StatelessWidget {
       ),
     );
   }
+
+  // ------------------------------------------------------------
+  // CONTAINER
+  // ------------------------------------------------------------
 
   Widget _buildContainer({
     required EdgeInsetsGeometry padding,
@@ -384,12 +533,12 @@ class ReviewFilters extends StatelessWidget {
     );
   }
 
- 
   BoxDecoration _containerDecoration() {
     return BoxDecoration(
       color: Colors.white,
 
-      borderRadius: BorderRadius.circular(18),
+      borderRadius:
+          BorderRadius.circular(18),
 
       border: Border.all(
         color: Colors.grey.shade200,
@@ -405,6 +554,10 @@ class ReviewFilters extends StatelessWidget {
     );
   }
 
+  // ------------------------------------------------------------
+  // DECORATION
+  // ------------------------------------------------------------
+
   InputDecoration _filterDecoration({
     required IconData icon,
     required String hintText,
@@ -419,9 +572,11 @@ class ReviewFilters extends StatelessWidget {
 
       filled: true,
 
-      fillColor: const Color(0xFFF9F9FA),
+      fillColor:
+          const Color(0xFFF9F9FA),
 
-      contentPadding: const EdgeInsets.symmetric(
+      contentPadding:
+          const EdgeInsets.symmetric(
         horizontal: 12,
       ),
 
@@ -433,7 +588,8 @@ class ReviewFilters extends StatelessWidget {
 
   OutlineInputBorder _border() {
     return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(13),
+      borderRadius:
+          BorderRadius.circular(13),
 
       borderSide: BorderSide(
         color: Colors.grey.shade200,
@@ -443,7 +599,8 @@ class ReviewFilters extends StatelessWidget {
 
   OutlineInputBorder _focusedBorder() {
     return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(13),
+      borderRadius:
+          BorderRadius.circular(13),
 
       borderSide: const BorderSide(
         color: AppColors.primary,

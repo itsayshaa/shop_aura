@@ -5,7 +5,7 @@ import 'package:shop_aura/frontend/admin/widgets/reviews/review_rating_stars.dar
 import 'package:shop_aura/frontend/admin/widgets/reviews/review_status_badge.dart';
 import 'package:shop_aura/frontend/theme/app_colors.dart';
 
-class ReviewDetailsScreen extends StatelessWidget {
+class ReviewDetailsScreen extends StatefulWidget {
   final ReviewModel review;
 
   const ReviewDetailsScreen({
@@ -14,19 +14,57 @@ class ReviewDetailsScreen extends StatelessWidget {
   });
 
   @override
+  State<ReviewDetailsScreen> createState() =>
+      _ReviewDetailsScreenState();
+}
+
+class _ReviewDetailsScreenState
+    extends State<ReviewDetailsScreen> {
+  late ReviewModel _review;
+
+  bool _customerImageError = false;
+  bool _productImageError = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _review = widget.review;
+  }
+
+  @override
+  void didUpdateWidget(
+    covariant ReviewDetailsScreen oldWidget,
+  ) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.review != widget.review) {
+      setState(() {
+        _review = widget.review;
+        _customerImageError = false;
+        _productImageError = false;
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final hasCustomerImage =
-        review.customerImage.trim().isNotEmpty;
+        _review.customerImage.trim().isNotEmpty &&
+        !_customerImageError;
 
     final hasProductImage =
-        review.productImage.trim().isNotEmpty;
+        _review.productImage.trim().isNotEmpty &&
+        !_productImageError;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7F3EE),
+
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         surfaceTintColor: Colors.white,
+
         leading: IconButton(
           onPressed: () {
             Navigator.pop(context);
@@ -36,6 +74,7 @@ class ReviewDetailsScreen extends StatelessWidget {
             color: AppColors.textDark,
           ),
         ),
+
         title: const Text(
           'Review Details',
           style: TextStyle(
@@ -45,30 +84,36 @@ class ReviewDetailsScreen extends StatelessWidget {
           ),
         ),
       ),
+
       body: SafeArea(
         top: false,
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
+
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(
                 maxWidth: 900,
               ),
+
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment:
+                    CrossAxisAlignment.start,
                 children: [
                   _buildPageHeader(),
 
                   const SizedBox(height: 24),
 
                   _buildCustomerCard(
-                    hasCustomerImage: hasCustomerImage,
+                    hasCustomerImage:
+                        hasCustomerImage,
                   ),
 
                   const SizedBox(height: 18),
 
                   _buildProductCard(
-                    hasProductImage: hasProductImage,
+                    hasProductImage:
+                        hasProductImage,
                   ),
 
                   const SizedBox(height: 18),
@@ -87,7 +132,8 @@ class ReviewDetailsScreen extends StatelessWidget {
 
   Widget _buildPageHeader() {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment:
+          CrossAxisAlignment.start,
       children: [
         const Text(
           'Customer Review',
@@ -116,7 +162,8 @@ class ReviewDetailsScreen extends StatelessWidget {
   }) {
     return _buildSectionCard(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment:
+            CrossAxisAlignment.start,
         children: [
           const Text(
             'CUSTOMER INFORMATION',
@@ -135,20 +182,26 @@ class ReviewDetailsScreen extends StatelessWidget {
               Container(
                 width: 70,
                 height: 70,
-                clipBehavior: Clip.antiAlias,
+                clipBehavior:
+                    Clip.antiAlias,
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.08),
+                  color: AppColors.primary
+                      .withOpacity(0.08),
                   shape: BoxShape.circle,
                 ),
+
                 child: hasCustomerImage
                     ? Image.network(
-                        review.customerImage,
+                        _review.customerImage,
                         fit: BoxFit.cover,
+
                         errorBuilder: (
                           context,
                           error,
                           stackTrace,
                         ) {
+                          _setCustomerImageError();
+
                           return _buildCustomerIcon();
                         },
                       )
@@ -163,11 +216,16 @@ class ReviewDetailsScreen extends StatelessWidget {
                       CrossAxisAlignment.start,
                   children: [
                     Text(
-                      review.customerName,
+                      _review.customerName,
+                      maxLines: 2,
+                      overflow:
+                          TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 19,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textDark,
+                        fontWeight:
+                            FontWeight.w700,
+                        color:
+                            AppColors.textDark,
                       ),
                     ),
 
@@ -175,17 +233,18 @@ class ReviewDetailsScreen extends StatelessWidget {
 
                     Text(
                       'Review submitted on '
-                      '${_formatDate(review.createdAt)}',
+                      '${_formatDate(_review.createdAt)}',
                       style: const TextStyle(
                         fontSize: 13,
-                        color: AppColors.textGrey,
+                        color:
+                            AppColors.textGrey,
                       ),
                     ),
 
                     const SizedBox(height: 12),
 
                     ReviewStatusBadge(
-                      status: review.status,
+                      status: _review.status,
                     ),
                   ],
                 ),
@@ -195,6 +254,20 @@ class ReviewDetailsScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  void _setCustomerImageError() {
+    if (!mounted || _customerImageError) {
+      return;
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        setState(() {
+          _customerImageError = true;
+        });
+      }
+    });
   }
 
   Widget _buildCustomerIcon() {
@@ -210,7 +283,8 @@ class ReviewDetailsScreen extends StatelessWidget {
   }) {
     return _buildSectionCard(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment:
+            CrossAxisAlignment.start,
         children: [
           const Text(
             'PRODUCT INFORMATION',
@@ -231,21 +305,27 @@ class ReviewDetailsScreen extends StatelessWidget {
               Container(
                 width: 88,
                 height: 88,
-                clipBehavior: Clip.antiAlias,
+                clipBehavior:
+                    Clip.antiAlias,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF7F3EE),
+                  color:
+                      const Color(0xFFF7F3EE),
                   borderRadius:
                       BorderRadius.circular(16),
                 ),
+
                 child: hasProductImage
                     ? Image.network(
-                        review.productImage,
+                        _review.productImage,
                         fit: BoxFit.cover,
+
                         errorBuilder: (
                           context,
                           error,
                           stackTrace,
                         ) {
+                          _setProductImageError();
+
                           return _buildProductIcon();
                         },
                       )
@@ -260,19 +340,24 @@ class ReviewDetailsScreen extends StatelessWidget {
                       CrossAxisAlignment.start,
                   children: [
                     Text(
-                      review.productName,
+                      _review.productName,
+                      maxLines: 3,
+                      overflow:
+                          TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 18,
                         height: 1.35,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textDark,
+                        fontWeight:
+                            FontWeight.w700,
+                        color:
+                            AppColors.textDark,
                       ),
                     ),
 
                     const SizedBox(height: 12),
 
                     ReviewRatingStars(
-                      rating: review.rating,
+                      rating: _review.rating,
                       iconSize: 20,
                     ),
                   ],
@@ -283,6 +368,20 @@ class ReviewDetailsScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  void _setProductImageError() {
+    if (!mounted || _productImageError) {
+      return;
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        setState(() {
+          _productImageError = true;
+        });
+      }
+    });
   }
 
   Widget _buildProductIcon() {
@@ -296,7 +395,8 @@ class ReviewDetailsScreen extends StatelessWidget {
   Widget _buildReviewCard() {
     return _buildSectionCard(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment:
+            CrossAxisAlignment.start,
         children: [
           const Text(
             'CUSTOMER REVIEW',
@@ -324,7 +424,7 @@ class ReviewDetailsScreen extends StatelessWidget {
               const Spacer(),
 
               ReviewRatingStars(
-                rating: review.rating,
+                rating: _review.rating,
                 iconSize: 20,
               ),
             ],
@@ -341,9 +441,9 @@ class ReviewDetailsScreen extends StatelessWidget {
           const SizedBox(height: 18),
 
           Text(
-            review.review.trim().isEmpty
+            _review.review.trim().isEmpty
                 ? 'The customer did not add a written review.'
-                : review.review,
+                : _review.review,
             style: const TextStyle(
               fontSize: 15,
               height: 1.65,
@@ -363,7 +463,8 @@ class ReviewDetailsScreen extends StatelessWidget {
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius:
+            BorderRadius.circular(20),
         border: Border.all(
           color: Colors.grey.shade200,
         ),
@@ -388,6 +489,8 @@ class ReviewDetailsScreen extends StatelessWidget {
       'Dec',
     ];
 
-    return '${date.day} ${months[date.month - 1]} ${date.year}';
+    return '${date.day} '
+        '${months[date.month - 1]} '
+        '${date.year}';
   }
 }

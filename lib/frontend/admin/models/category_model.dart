@@ -1,9 +1,24 @@
+import 'dart:typed_data';
+
 class CategoryModel {
   final String id;
   final String name;
   final String slug;
   final String description;
+
+  /// Existing/stored image URL.
   final String? imagePath;
+
+  /// Newly selected image bytes.
+  ///
+  /// This is useful for Flutter Web because Image.file()
+  /// is not supported on Web.
+  ///
+  /// For permanent storage, upload these bytes to
+  /// Firebase Storage/backend and save the returned URL
+  /// in [imagePath].
+  final Uint8List? imageBytes;
+
   final String? parentId;
   final String parentName;
   final int productCount;
@@ -15,6 +30,7 @@ class CategoryModel {
     required this.slug,
     required this.description,
     this.imagePath,
+    this.imageBytes,
     this.parentId,
     this.parentName = '—',
     this.productCount = 0,
@@ -23,12 +39,19 @@ class CategoryModel {
 
   bool get isParentCategory => parentId == null;
 
+  bool get hasImage {
+    return imageBytes != null ||
+        (imagePath != null &&
+            imagePath!.trim().isNotEmpty);
+  }
+
   CategoryModel copyWith({
     String? id,
     String? name,
     String? slug,
     String? description,
     String? imagePath,
+    Uint8List? imageBytes,
     String? parentId,
     String? parentName,
     int? productCount,
@@ -40,6 +63,7 @@ class CategoryModel {
       slug: slug ?? this.slug,
       description: description ?? this.description,
       imagePath: imagePath ?? this.imagePath,
+      imageBytes: imageBytes ?? this.imageBytes,
       parentId: parentId ?? this.parentId,
       parentName: parentName ?? this.parentName,
       productCount: productCount ?? this.productCount,
@@ -61,16 +85,22 @@ class CategoryModel {
     };
   }
 
-  factory CategoryModel.fromMap(Map<String, dynamic> map) {
+  factory CategoryModel.fromMap(
+    Map<String, dynamic> map,
+  ) {
     return CategoryModel(
       id: map['id']?.toString() ?? '',
       name: map['name']?.toString() ?? '',
       slug: map['slug']?.toString() ?? '',
-      description: map['description']?.toString() ?? '',
+      description:
+          map['description']?.toString() ?? '',
       imagePath: map['imagePath']?.toString(),
       parentId: map['parentId']?.toString(),
-      parentName: map['parentName']?.toString() ?? '—',
-      productCount: _toInt(map['productCount']),
+      parentName:
+          map['parentName']?.toString() ?? '—',
+      productCount: _toInt(
+        map['productCount'],
+      ),
       isActive: map['isActive'] ?? true,
     );
   }
@@ -80,6 +110,9 @@ class CategoryModel {
       return value;
     }
 
-    return int.tryParse(value?.toString() ?? '') ?? 0;
+    return int.tryParse(
+          value?.toString() ?? '',
+        ) ??
+        0;
   }
 }

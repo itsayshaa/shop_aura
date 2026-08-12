@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:shop_aura/frontend/admin/models/review_model.dart';
 
-class ReviewActionButtons extends StatelessWidget {
+class ReviewActionButtons extends StatefulWidget {
   final ReviewStatus status;
   final VoidCallback onView;
   final VoidCallback onStatusChange;
@@ -17,22 +17,65 @@ class ReviewActionButtons extends StatelessWidget {
   });
 
   @override
+  State<ReviewActionButtons> createState() =>
+      _ReviewActionButtonsState();
+}
+
+class _ReviewActionButtonsState
+    extends State<ReviewActionButtons> {
+  late ReviewStatus _currentStatus;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentStatus = widget.status;
+  }
+
+  @override
+  void didUpdateWidget(
+    covariant ReviewActionButtons oldWidget,
+  ) {
+    super.didUpdateWidget(oldWidget);
+
+    // Keep local state synchronized with the parent.
+    if (oldWidget.status != widget.status) {
+      _currentStatus = widget.status;
+    }
+  }
+
+  void _handleStatusChange() {
+    final isPublished =
+        _currentStatus == ReviewStatus.published;
+
+    setState(() {
+      _currentStatus = isPublished
+          ? ReviewStatus.hidden
+          : ReviewStatus.published;
+    });
+
+    widget.onStatusChange();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final isPublished = status == ReviewStatus.published;
+    final isPublished =
+        _currentStatus == ReviewStatus.published;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        // VIEW
         _ActionButton(
           tooltip: 'View review',
           icon: Icons.visibility_outlined,
           iconColor: const Color(0xFF2E2926),
           backgroundColor: const Color(0xFFF3F1EF),
-          onTap: onView,
+          onTap: widget.onView,
         ),
 
         const SizedBox(width: 8),
 
+        // PUBLISH / HIDE
         _ActionButton(
           tooltip: isPublished
               ? 'Hide review'
@@ -46,24 +89,25 @@ class ReviewActionButtons extends StatelessWidget {
           backgroundColor: isPublished
               ? const Color(0xFFFFF4D9)
               : const Color(0xFFE8F7EE),
-          onTap: onStatusChange,
+          onTap: _handleStatusChange,
         ),
 
         const SizedBox(width: 8),
 
+        // DELETE
         _ActionButton(
           tooltip: 'Delete review',
           icon: Icons.delete_outline_rounded,
           iconColor: const Color(0xFFC53030),
           backgroundColor: const Color(0xFFFDE8E8),
-          onTap: onDelete,
+          onTap: widget.onDelete,
         ),
       ],
     );
   }
 }
 
-class _ActionButton extends StatelessWidget {
+class _ActionButton extends StatefulWidget {
   final String tooltip;
   final IconData icon;
   final Color iconColor;
@@ -79,22 +123,54 @@ class _ActionButton extends StatelessWidget {
   });
 
   @override
+  State<_ActionButton> createState() =>
+      _ActionButtonState();
+}
+
+class _ActionButtonState extends State<_ActionButton> {
+  bool _isPressed = false;
+
+  void _setPressed(bool value) {
+    if (!mounted) return;
+
+    setState(() {
+      _isPressed = value;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(10),
-        child: InkWell(
-          onTap: onTap,
+      message: widget.tooltip,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        width: 38,
+        height: 38,
+        decoration: BoxDecoration(
+          color: _isPressed
+              ? widget.backgroundColor.withOpacity(0.65)
+              : widget.backgroundColor,
           borderRadius: BorderRadius.circular(10),
-          child: SizedBox(
-            width: 38,
-            height: 38,
-            child: Icon(
-              icon,
-              size: 20,
-              color: iconColor,
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: widget.onTap,
+            onTapDown: (_) => _setPressed(true),
+            onTapUp: (_) => _setPressed(false),
+            onTapCancel: () => _setPressed(false),
+            borderRadius: BorderRadius.circular(10),
+            child: Center(
+              child: AnimatedSwitcher(
+                duration:
+                    const Duration(milliseconds: 150),
+                child: Icon(
+                  widget.icon,
+                  key: ValueKey(widget.icon),
+                  size: 20,
+                  color: widget.iconColor,
+                ),
+              ),
             ),
           ),
         ),
