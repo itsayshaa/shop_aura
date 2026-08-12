@@ -143,11 +143,6 @@ if (role == "admin") {
                           icon:Icons.mail_outline,
                           controller: _emailController,
                           keyboardType: TextInputType.emailAddress,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.allow(
-                              RegExp(r'[a-zA-z]')
-                            )
-                          ],
                           validator: (v){
                             if(v == null || v.isEmpty) return "Email is required";
                             if(!v.contains('@')) return 'Enter Valid Email';

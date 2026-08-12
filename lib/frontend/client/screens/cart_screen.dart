@@ -31,13 +31,7 @@ class _CartScreenState extends State<CartScreen> {
   Future<void> getUserId() async {
     final prefs = await SharedPreferences.getInstance();
     final userid = prefs.getString("userId") ?? "";
-    // if (userid.isEmpty) {
-    //   Navigator.pushReplacement(
-    //     context,
-    //     MaterialPageRoute(builder: (_) => LoginPage()),
-    //   );
-    //   return;
-    // }
+
     setState(() {
       userId = userid;
     });
