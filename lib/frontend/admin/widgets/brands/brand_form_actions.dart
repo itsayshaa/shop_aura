@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:shop_aura/frontend/theme/app_colors.dart';
 
-class BrandFormActions extends StatelessWidget {
+class BrandFormActions extends StatefulWidget {
   final String saveText;
   final VoidCallback onCancel;
   final VoidCallback onSave;
@@ -15,6 +15,42 @@ class BrandFormActions extends StatelessWidget {
   });
 
   @override
+  State<BrandFormActions> createState() => _BrandFormActionsState();
+}
+
+class _BrandFormActionsState extends State<BrandFormActions> {
+  bool _isSaving = false;
+
+  Future<void> _handleSave() async {
+    if (_isSaving) return;
+
+    setState(() {
+      _isSaving = true;
+    });
+
+    try {
+      widget.onSave();
+
+      // Small delay so the loading state is visible.
+      await Future.delayed(
+        const Duration(milliseconds: 500),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSaving = false;
+        });
+      }
+    }
+  }
+
+  void _handleCancel() {
+    if (_isSaving) return;
+
+    widget.onCancel();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Wrap(
       spacing: 12,
@@ -22,7 +58,7 @@ class BrandFormActions extends StatelessWidget {
       alignment: WrapAlignment.end,
       children: [
         OutlinedButton(
-          onPressed: onCancel,
+          onPressed: _isSaving ? null : _handleCancel,
           style: OutlinedButton.styleFrom(
             foregroundColor: AppColors.textDark,
             padding: const EdgeInsets.symmetric(
@@ -46,17 +82,32 @@ class BrandFormActions extends StatelessWidget {
         ),
 
         ElevatedButton.icon(
-          onPressed: onSave,
-          icon: const Icon(
-            Icons.save_outlined,
-            size: 20,
-          ),
+          onPressed: _isSaving ? null : _handleSave,
+          icon: _isSaving
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.2,
+                    valueColor:
+                        AlwaysStoppedAnimation<Color>(
+                      Colors.white,
+                    ),
+                  ),
+                )
+              : const Icon(
+                  Icons.save_outlined,
+                  size: 20,
+                ),
           label: Text(
-            saveText,
+            _isSaving ? 'Saving...' : widget.saveText,
           ),
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
+            disabledBackgroundColor:
+                AppColors.primary.withOpacity(0.65),
+            disabledForegroundColor: Colors.white,
             elevation: 0,
             padding: const EdgeInsets.symmetric(
               horizontal: 24,

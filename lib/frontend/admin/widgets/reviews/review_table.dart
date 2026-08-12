@@ -6,8 +6,9 @@ import 'package:shop_aura/frontend/admin/widgets/reviews/review_rating_stars.dar
 import 'package:shop_aura/frontend/admin/widgets/reviews/review_status_badge.dart';
 import 'package:shop_aura/frontend/theme/app_colors.dart';
 
-class ReviewTable extends StatelessWidget {
+class ReviewTable extends StatefulWidget {
   final List<ReviewModel> reviews;
+
   final ValueChanged<ReviewModel> onView;
   final ValueChanged<ReviewModel> onStatusChange;
   final ValueChanged<ReviewModel> onDelete;
@@ -21,8 +22,65 @@ class ReviewTable extends StatelessWidget {
   });
 
   @override
+  State<ReviewTable> createState() => _ReviewTableState();
+}
+
+class _ReviewTableState extends State<ReviewTable> {
+  late List<ReviewModel> _reviews;
+
+  String? _processingReviewId;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _reviews = List<ReviewModel>.from(widget.reviews);
+  }
+
+  @override
+  void didUpdateWidget(
+    covariant ReviewTable oldWidget,
+  ) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.reviews != widget.reviews) {
+      _reviews = List<ReviewModel>.from(widget.reviews);
+    }
+  }
+
+  Future<void> _handleStatusChange(
+    ReviewModel review,
+  ) async {
+    if (_processingReviewId != null) {
+      return;
+    }
+
+    setState(() {
+      _processingReviewId = review.id;
+    });
+
+    try {
+      widget.onStatusChange(review);
+
+      await Future<void>.delayed(
+        const Duration(milliseconds: 250),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _processingReviewId = null;
+        });
+      }
+    }
+  }
+
+  void _handleDelete(ReviewModel review) {
+    widget.onDelete(review);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    if (reviews.isEmpty) {
+    if (_reviews.isEmpty) {
       return _buildEmptyState();
     }
 
@@ -47,7 +105,7 @@ class ReviewTable extends StatelessWidget {
               children: [
                 _buildTableHeader(),
 
-                ...reviews.map(
+                ..._reviews.map(
                   (review) => _buildReviewRow(review),
                 ),
               ],
@@ -124,90 +182,106 @@ class ReviewTable extends StatelessWidget {
   Widget _buildReviewRow(
     ReviewModel review,
   ) {
-    return Container(
-      height: 105,
-      padding: const EdgeInsets.symmetric(
-        horizontal: 22,
-      ),
-      decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(
-            color: Colors.grey.shade200,
+    final isProcessing =
+        _processingReviewId == review.id;
+
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 200),
+      opacity: isProcessing ? 0.55 : 1,
+      child: Container(
+        height: 105,
+        padding: const EdgeInsets.symmetric(
+          horizontal: 22,
+        ),
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(
+              color: Colors.grey.shade200,
+            ),
           ),
         ),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 3,
-            child: _buildCustomerInfo(review),
-          ),
-
-          Expanded(
-            flex: 3,
-            child: _buildProductInfo(review),
-          ),
-
-          Expanded(
-            flex: 2,
-            child: ReviewRatingStars(
-              rating: review.rating,
-              iconSize: 16,
+        child: Row(
+          children: [
+            Expanded(
+              flex: 3,
+              child: _buildCustomerInfo(review),
             ),
-          ),
 
-          Expanded(
-            flex: 4,
-            child: Text(
-              review.review.trim().isEmpty
-                  ? 'No review message'
-                  : review.review,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 13,
-                height: 1.45,
-                color: AppColors.textGrey,
+            Expanded(
+              flex: 3,
+              child: _buildProductInfo(review),
+            ),
+
+            Expanded(
+              flex: 2,
+              child: ReviewRatingStars(
+                rating: review.rating,
+                iconSize: 16,
               ),
             ),
-          ),
 
-          Expanded(
-            flex: 2,
-            child: Text(
-              _formatDate(review.createdAt),
-              style: const TextStyle(
-                fontSize: 13,
-                color: AppColors.textGrey,
+            Expanded(
+              flex: 4,
+              child: Text(
+                review.review.trim().isEmpty
+                    ? 'No review message'
+                    : review.review,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 13,
+                  height: 1.45,
+                  color: AppColors.textGrey,
+                ),
               ),
             ),
-          ),
 
-          Expanded(
-            flex: 2,
-            child: ReviewStatusBadge(
-              status: review.status,
+            Expanded(
+              flex: 2,
+              child: Text(
+                _formatDate(review.createdAt),
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textGrey,
+                ),
+              ),
             ),
-          ),
 
-          SizedBox(
-            width: 145,
-            child: Center(
-              child: ReviewActionButtons(
+            Expanded(
+              flex: 2,
+              child: ReviewStatusBadge(
                 status: review.status,
-                onView: () {
-                  onView(review);
-                },
-                onStatusChange: () {
-                  onStatusChange(review);
-                },
-                onDelete: () {
-                  onDelete(review);
-                },
               ),
             ),
-          ),
-        ],
+
+            SizedBox(
+              width: 145,
+              child: Center(
+                child: isProcessing
+                    ? const SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.primary,
+                        ),
+                      )
+                    : ReviewActionButtons(
+                        status: review.status,
+                        onView: () {
+                          widget.onView(review);
+                        },
+                        onStatusChange: () {
+                          _handleStatusChange(review);
+                        },
+                        onDelete: () {
+                          _handleDelete(review);
+                        },
+                      ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -388,7 +462,9 @@ class ReviewTable extends StatelessWidget {
       'Dec',
     ];
 
-    return '${date.day} ${months[date.month - 1]} ${date.year}';
+    return '${date.day} '
+        '${months[date.month - 1]} '
+        '${date.year}';
   }
 }
 

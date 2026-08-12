@@ -6,8 +6,9 @@ import 'package:shop_aura/frontend/admin/widgets/reviews/review_rating_stars.dar
 import 'package:shop_aura/frontend/admin/widgets/reviews/review_status_badge.dart';
 import 'package:shop_aura/frontend/theme/app_colors.dart';
 
-class ReviewMobileCard extends StatelessWidget {
+class ReviewMobileCard extends StatefulWidget {
   final ReviewModel review;
+
   final VoidCallback onView;
   final VoidCallback onStatusChange;
   final VoidCallback onDelete;
@@ -21,186 +22,292 @@ class ReviewMobileCard extends StatelessWidget {
   });
 
   @override
+  State<ReviewMobileCard> createState() =>
+      _ReviewMobileCardState();
+}
+
+class _ReviewMobileCardState
+    extends State<ReviewMobileCard> {
+  bool _isChangingStatus = false;
+  bool _isDeleting = false;
+  bool _isReviewExpanded = false;
+
+  bool _customerImageError = false;
+  bool _productImageError = false;
+
+  ReviewModel get review => widget.review;
+
+  bool get _hasCustomerImage =>
+      review.customerImage.trim().isNotEmpty &&
+      !_customerImageError;
+
+  bool get _hasProductImage =>
+      review.productImage.trim().isNotEmpty &&
+      !_productImageError;
+
+  // ------------------------------------------------------------
+  // VIEW REVIEW
+  // ------------------------------------------------------------
+
+  void _handleView() {
+    if (_isDeleting || _isChangingStatus) {
+      return;
+    }
+
+    widget.onView();
+  }
+
+  // ------------------------------------------------------------
+  // CHANGE STATUS
+  // ------------------------------------------------------------
+
+  Future<void> _handleStatusChange() async {
+    if (_isChangingStatus || _isDeleting) {
+      return;
+    }
+
+    setState(() {
+      _isChangingStatus = true;
+    });
+
+    try {
+      widget.onStatusChange();
+
+      // Small delay gives the button a proper loading state.
+      await Future.delayed(
+        const Duration(milliseconds: 300),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isChangingStatus = false;
+        });
+      }
+    }
+  }
+
+  // ------------------------------------------------------------
+  // DELETE
+  // ------------------------------------------------------------
+
+  Future<void> _handleDelete() async {
+    if (_isDeleting || _isChangingStatus) {
+      return;
+    }
+
+    setState(() {
+      _isDeleting = true;
+    });
+
+    try {
+      widget.onDelete();
+
+      await Future.delayed(
+        const Duration(milliseconds: 300),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isDeleting = false;
+        });
+      }
+    }
+  }
+
+  // ------------------------------------------------------------
+  // REVIEW EXPAND
+  // ------------------------------------------------------------
+
+  void _toggleReview() {
+    setState(() {
+      _isReviewExpanded = !_isReviewExpanded;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final hasCustomerImage = review.customerImage.trim().isNotEmpty;
-    final hasProductImage = review.productImage.trim().isNotEmpty;
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: Colors.grey.shade200,
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 200),
+      opacity: _isDeleting ? 0.55 : 1.0,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: Colors.grey.shade200,
+          ),
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Customer information and status
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildCustomerAvatar(
-                hasCustomerImage: hasCustomerImage,
-              ),
+        child: Column(
+          crossAxisAlignment:
+              CrossAxisAlignment.start,
+          children: [
+            // --------------------------------------------------
+            // CUSTOMER INFORMATION
+            // --------------------------------------------------
 
-              const SizedBox(width: 13),
+            Row(
+              crossAxisAlignment:
+                  CrossAxisAlignment.start,
+              children: [
+                _buildCustomerAvatar(),
 
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      review.customerName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textDark,
+                const SizedBox(width: 13),
+
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment:
+                        CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        review.customerName,
+                        maxLines: 1,
+                        overflow:
+                            TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight:
+                              FontWeight.w700,
+                          color:
+                              AppColors.textDark,
+                        ),
                       ),
-                    ),
 
-                    const SizedBox(height: 5),
+                      const SizedBox(height: 5),
 
-                    Text(
-                      _formatDate(review.createdAt),
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textGrey,
+                      Text(
+                        _formatDate(
+                          review.createdAt,
+                        ),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color:
+                              AppColors.textGrey,
+                        ),
                       ),
-                    ),
 
-                    const SizedBox(height: 9),
+                      const SizedBox(height: 9),
 
-                    ReviewRatingStars(
-                      rating: review.rating,
-                      iconSize: 17,
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(width: 10),
-
-              ReviewStatusBadge(
-                status: review.status,
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 18),
-
-          _buildDivider(),
-
-          const SizedBox(height: 16),
-
-          // Product information
-          const Text(
-            'PRODUCT',
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.7,
-              color: AppColors.textGrey,
-            ),
-          ),
-
-          const SizedBox(height: 10),
-
-          Row(
-            children: [
-              _buildProductImage(
-                hasProductImage: hasProductImage,
-              ),
-
-              const SizedBox(width: 12),
-
-              Expanded(
-                child: Text(
-                  review.productName,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    height: 1.35,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textDark,
+                      ReviewRatingStars(
+                        rating: review.rating,
+                        iconSize: 17,
+                      ),
+                    ],
                   ),
                 ),
-              ),
-            ],
-          ),
 
-          const SizedBox(height: 17),
+                const SizedBox(width: 10),
 
-          _buildDivider(),
-
-          const SizedBox(height: 16),
-
-          // Review text
-          const Text(
-            'CUSTOMER REVIEW',
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.7,
-              color: AppColors.textGrey,
+                ReviewStatusBadge(
+                  status: review.status,
+                ),
+              ],
             ),
-          ),
 
-          const SizedBox(height: 8),
+            const SizedBox(height: 18),
 
-          Text(
-            review.review.trim().isEmpty
-                ? 'No review message was added.'
-                : review.review,
-            maxLines: 4,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 13,
-              height: 1.5,
-              color: AppColors.textGrey,
-            ),
-          ),
+            _buildDivider(),
 
-          const SizedBox(height: 18),
+            const SizedBox(height: 16),
 
-          _buildDivider(),
+            // --------------------------------------------------
+            // PRODUCT
+            // --------------------------------------------------
 
-          const SizedBox(height: 14),
-
-          // Actions
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              ReviewActionButtons(
-                status: review.status,
-                onView: onView,
-                onStatusChange: onStatusChange,
-                onDelete: onDelete,
+            const Text(
+              'PRODUCT',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.7,
+                color: AppColors.textGrey,
               ),
-            ],
-          ),
-        ],
+            ),
+
+            const SizedBox(height: 10),
+
+            Row(
+              children: [
+                _buildProductImage(),
+
+                const SizedBox(width: 12),
+
+                Expanded(
+                  child: Text(
+                    review.productName,
+                    maxLines: 2,
+                    overflow:
+                        TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      height: 1.35,
+                      fontWeight:
+                          FontWeight.w700,
+                      color:
+                          AppColors.textDark,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 17),
+
+            _buildDivider(),
+
+            const SizedBox(height: 16),
+
+            // --------------------------------------------------
+            // REVIEW
+            // --------------------------------------------------
+
+            const Text(
+              'CUSTOMER REVIEW',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.7,
+                color: AppColors.textGrey,
+              ),
+            ),
+
+            const SizedBox(height: 8),
+
+            _buildReviewText(),
+
+            const SizedBox(height: 18),
+
+            _buildDivider(),
+
+            const SizedBox(height: 14),
+
+            // --------------------------------------------------
+            // ACTIONS
+            // --------------------------------------------------
+
+            _buildActions(),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildCustomerAvatar({
-    required bool hasCustomerImage,
-  }) {
+  // ------------------------------------------------------------
+  // CUSTOMER AVATAR
+  // ------------------------------------------------------------
+
+  Widget _buildCustomerAvatar() {
     return Container(
       width: 54,
       height: 54,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: AppColors.primary.withOpacity(0.08),
+        color:
+            AppColors.primary.withOpacity(0.08),
         shape: BoxShape.circle,
       ),
-      child: hasCustomerImage
+      child: _hasCustomerImage
           ? Image.network(
               review.customerImage,
               fit: BoxFit.cover,
@@ -209,6 +316,17 @@ class ReviewMobileCard extends StatelessWidget {
                 error,
                 stackTrace,
               ) {
+                WidgetsBinding.instance
+                    .addPostFrameCallback((_) {
+                  if (mounted &&
+                      !_customerImageError) {
+                    setState(() {
+                      _customerImageError =
+                          true;
+                    });
+                  }
+                });
+
                 return _buildCustomerIcon();
               },
             )
@@ -224,18 +342,21 @@ class ReviewMobileCard extends StatelessWidget {
     );
   }
 
-  Widget _buildProductImage({
-    required bool hasProductImage,
-  }) {
+  // ------------------------------------------------------------
+  // PRODUCT IMAGE
+  // ------------------------------------------------------------
+
+  Widget _buildProductImage() {
     return Container(
       width: 58,
       height: 58,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: const Color(0xFFF7F3EE),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius:
+            BorderRadius.circular(12),
       ),
-      child: hasProductImage
+      child: _hasProductImage
           ? Image.network(
               review.productImage,
               fit: BoxFit.cover,
@@ -244,6 +365,17 @@ class ReviewMobileCard extends StatelessWidget {
                 error,
                 stackTrace,
               ) {
+                WidgetsBinding.instance
+                    .addPostFrameCallback((_) {
+                  if (mounted &&
+                      !_productImageError) {
+                    setState(() {
+                      _productImageError =
+                          true;
+                    });
+                  }
+                });
+
                 return _buildProductIcon();
               },
             )
@@ -259,6 +391,195 @@ class ReviewMobileCard extends StatelessWidget {
     );
   }
 
+  // ------------------------------------------------------------
+  // REVIEW TEXT
+  // ------------------------------------------------------------
+
+  Widget _buildReviewText() {
+    final reviewText = review.review.trim();
+
+    if (reviewText.isEmpty) {
+      return const Text(
+        'No review message was added.',
+        style: TextStyle(
+          fontSize: 13,
+          height: 1.5,
+          color: AppColors.textGrey,
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment:
+          CrossAxisAlignment.start,
+      children: [
+        AnimatedSize(
+          duration:
+              const Duration(milliseconds: 250),
+          curve: Curves.easeInOut,
+          child: Text(
+            reviewText,
+            maxLines:
+                _isReviewExpanded ? null : 4,
+            overflow: _isReviewExpanded
+                ? TextOverflow.visible
+                : TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 13,
+              height: 1.5,
+              color: AppColors.textGrey,
+            ),
+          ),
+        ),
+
+        if (reviewText.length > 150) ...[
+          const SizedBox(height: 7),
+
+          InkWell(
+            onTap: _toggleReview,
+            borderRadius:
+                BorderRadius.circular(6),
+            child: Padding(
+              padding:
+                  const EdgeInsets.symmetric(
+                vertical: 3,
+                horizontal: 2,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    _isReviewExpanded
+                        ? 'Show less'
+                        : 'Read more',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight:
+                          FontWeight.w700,
+                      color:
+                          AppColors.primary,
+                    ),
+                  ),
+
+                  const SizedBox(width: 3),
+
+                  Icon(
+                    _isReviewExpanded
+                        ? Icons
+                            .keyboard_arrow_up_rounded
+                        : Icons
+                            .keyboard_arrow_down_rounded,
+                    size: 18,
+                    color:
+                        AppColors.primary,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  // ------------------------------------------------------------
+  // ACTIONS
+  // ------------------------------------------------------------
+
+  Widget _buildActions() {
+    if (_isDeleting) {
+      return const SizedBox(
+        height: 38,
+        child: Center(
+          child: Row(
+            mainAxisAlignment:
+                MainAxisAlignment.end,
+            children: [
+              SizedBox(
+                width: 18,
+                height: 18,
+                child:
+                    CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color:
+                      AppColors.primary,
+                ),
+              ),
+
+              SizedBox(width: 9),
+
+              Text(
+                'Deleting...',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight:
+                      FontWeight.w600,
+                  color:
+                      AppColors.textGrey,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (_isChangingStatus) {
+      return const SizedBox(
+        height: 38,
+        child: Center(
+          child: Row(
+            mainAxisAlignment:
+                MainAxisAlignment.end,
+            children: [
+              SizedBox(
+                width: 18,
+                height: 18,
+                child:
+                    CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color:
+                      AppColors.primary,
+                ),
+              ),
+
+              SizedBox(width: 9),
+
+              Text(
+                'Updating...',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight:
+                      FontWeight.w600,
+                  color:
+                      AppColors.textGrey,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      mainAxisAlignment:
+          MainAxisAlignment.end,
+      children: [
+        ReviewActionButtons(
+          status: review.status,
+          onView: _handleView,
+          onStatusChange:
+              _handleStatusChange,
+          onDelete: _handleDelete,
+        ),
+      ],
+    );
+  }
+
+  // ------------------------------------------------------------
+  // DIVIDER
+  // ------------------------------------------------------------
+
   Widget _buildDivider() {
     return Container(
       width: double.infinity,
@@ -266,6 +587,10 @@ class ReviewMobileCard extends StatelessWidget {
       color: Colors.grey.shade200,
     );
   }
+
+  // ------------------------------------------------------------
+  // DATE
+  // ------------------------------------------------------------
 
   String _formatDate(DateTime date) {
     const months = [
@@ -283,6 +608,8 @@ class ReviewMobileCard extends StatelessWidget {
       'Dec',
     ];
 
-    return '${date.day} ${months[date.month - 1]} ${date.year}';
+    return '${date.day} '
+        '${months[date.month - 1]} '
+        '${date.year}';
   }
 }

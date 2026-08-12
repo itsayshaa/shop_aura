@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:shop_aura/frontend/admin/models/policy_model.dart';
 import 'package:shop_aura/frontend/theme/app_colors.dart';
 
-class PolicyCard extends StatelessWidget {
+class PolicyCard extends StatefulWidget {
   final PolicyModel policy;
   final ValueChanged<String> onChanged;
 
@@ -14,9 +14,56 @@ class PolicyCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final controller = TextEditingController(text: policy.content);
+  State<PolicyCard> createState() => _PolicyCardState();
+}
 
+class _PolicyCardState extends State<PolicyCard> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _controller = TextEditingController(
+      text: widget.policy.content,
+    );
+  }
+
+  @override
+  void didUpdateWidget(
+    covariant PolicyCard oldWidget,
+  ) {
+    super.didUpdateWidget(oldWidget);
+
+    // Update the controller when a different policy
+    // or new policy content is provided by the parent.
+    if (oldWidget.policy.id != widget.policy.id ||
+        oldWidget.policy.content != widget.policy.content) {
+      final currentText = _controller.text;
+
+      if (currentText != widget.policy.content) {
+        _controller.value = TextEditingValue(
+          text: widget.policy.content,
+          selection: TextSelection.collapsed(
+            offset: widget.policy.content.length,
+          ),
+        );
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _handleChanged(String value) {
+    widget.onChanged(value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -30,7 +77,7 @@ class PolicyCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            policy.title,
+            widget.policy.title,
             style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
@@ -41,11 +88,11 @@ class PolicyCard extends StatelessWidget {
           const SizedBox(height: 18),
 
           TextField(
-            controller: controller,
+            controller: _controller,
             maxLines: 14,
-            onChanged: onChanged,
+            onChanged: _handleChanged,
             decoration: InputDecoration(
-              hintText: "Enter ${policy.title}",
+              hintText: 'Enter ${widget.policy.title}',
               filled: true,
               fillColor: const Color(0xfff8f8f8),
               border: OutlineInputBorder(

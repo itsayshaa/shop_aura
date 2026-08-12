@@ -5,8 +5,10 @@ import 'package:shop_aura/frontend/admin/widgets/categories/category_action_butt
 import 'package:shop_aura/frontend/admin/widgets/categories/category_status_badge.dart';
 import 'package:shop_aura/frontend/theme/app_colors.dart';
 
-class CategoryMobileCard extends StatelessWidget {
+class CategoryMobileCard
+    extends StatefulWidget {
   final CategoryModel category;
+
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
@@ -18,22 +20,75 @@ class CategoryMobileCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  State<CategoryMobileCard>
+      createState() =>
+          _CategoryMobileCardState();
+}
+
+class _CategoryMobileCardState
+    extends State<CategoryMobileCard> {
+  late CategoryModel _category;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _category =
+        widget.category;
+  }
+
+  @override
+  void didUpdateWidget(
+    covariant CategoryMobileCard
+        oldWidget,
+  ) {
+    super.didUpdateWidget(
+      oldWidget,
+    );
+
+    if (oldWidget.category !=
+        widget.category) {
+      setState(() {
+        _category =
+            widget.category;
+      });
+    }
+  }
+
+  @override
+  Widget build(
+    BuildContext context,
+  ) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+
+      padding:
+          const EdgeInsets.all(16),
+
+      decoration:
+          BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+
+        borderRadius:
+            BorderRadius.circular(
+          16,
+        ),
+
         border: Border.all(
-          color: Colors.grey.shade200,
+          color:
+              Colors.grey.shade200,
         ),
       ),
+
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment:
+            CrossAxisAlignment.start,
+
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment:
+                CrossAxisAlignment.start,
+
             children: [
               _buildCategoryImage(),
 
@@ -41,35 +96,51 @@ class CategoryMobileCard extends StatelessWidget {
 
               Expanded(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment:
+                      CrossAxisAlignment.start,
+
                   children: [
                     Text(
-                      category.name,
+                      _category.name,
+
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+
+                      overflow:
+                          TextOverflow.ellipsis,
+
+                      style:
+                          const TextStyle(
                         fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textDark,
+                        fontWeight:
+                            FontWeight.w800,
+                        color:
+                            AppColors.textDark,
                       ),
                     ),
 
                     const SizedBox(height: 5),
 
                     Text(
-                      category.slug,
+                      _category.slug,
+
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+
+                      overflow:
+                          TextOverflow.ellipsis,
+
+                      style:
+                          const TextStyle(
                         fontSize: 12,
-                        color: AppColors.textGrey,
+                        color:
+                            AppColors.textGrey,
                       ),
                     ),
 
                     const SizedBox(height: 10),
 
                     CategoryStatusBadge(
-                      isActive: category.isActive,
+                      isActive:
+                          _category.isActive,
                     ),
                   ],
                 ),
@@ -78,8 +149,11 @@ class CategoryMobileCard extends StatelessWidget {
               const SizedBox(width: 8),
 
               CategoryActionButtons(
-                onEdit: onEdit,
-                onDelete: onDelete,
+                onEdit:
+                    widget.onEdit,
+
+                onDelete:
+                    widget.onDelete,
               ),
             ],
           ),
@@ -88,7 +162,8 @@ class CategoryMobileCard extends StatelessWidget {
 
           Container(
             height: 1,
-            color: Colors.grey.shade200,
+            color:
+                Colors.grey.shade200,
           ),
 
           const SizedBox(height: 14),
@@ -97,48 +172,79 @@ class CategoryMobileCard extends StatelessWidget {
             children: [
               Expanded(
                 child: _buildInfoItem(
-                  icon: Icons.account_tree_outlined,
+                  icon: Icons
+                      .account_tree_outlined,
+
                   label: 'Parent',
-                  value: category.parentName == 'No Parent'
+
+                  value: _category
+                              .parentName ==
+                          'No Parent'
                       ? 'Main Category'
-                      : category.parentName,
+                      : _category
+                          .parentName,
                 ),
               ),
 
               Container(
                 width: 1,
                 height: 40,
-                color: Colors.grey.shade200,
+                color:
+                    Colors.grey.shade200,
               ),
 
               Expanded(
                 child: _buildInfoItem(
-                  icon: Icons.inventory_2_outlined,
+                  icon: Icons
+                      .inventory_2_outlined,
+
                   label: 'Products',
-                  value: '${category.productCount}',
+
+                  value:
+                      '${_category.productCount}',
                 ),
               ),
             ],
           ),
 
-          if (category.description.trim().isNotEmpty) ...[
+          if (_category.description
+              .trim()
+              .isNotEmpty) ...[
             const SizedBox(height: 14),
 
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF8F8FA),
-                borderRadius: BorderRadius.circular(11),
+
+              padding:
+                  const EdgeInsets.all(12),
+
+              decoration:
+                  BoxDecoration(
+                color:
+                    const Color(
+                  0xFFF8F8FA,
+                ),
+
+                borderRadius:
+                    BorderRadius.circular(
+                  11,
+                ),
               ),
+
               child: Text(
-                category.description,
+                _category.description,
+
                 maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+
+                overflow:
+                    TextOverflow.ellipsis,
+
+                style:
+                    const TextStyle(
                   fontSize: 12,
                   height: 1.5,
-                  color: AppColors.textGrey,
+                  color:
+                      AppColors.textGrey,
                 ),
               ),
             ),
@@ -149,39 +255,124 @@ class CategoryMobileCard extends StatelessWidget {
   }
 
   Widget _buildCategoryImage() {
+    final imageBytes =
+        _category.imageBytes;
+
+    final imagePath =
+        _category.imagePath;
+
+    if (imageBytes != null) {
+      return Container(
+        width: 60,
+        height: 60,
+
+        decoration:
+            BoxDecoration(
+          color: AppColors.primary
+              .withOpacity(0.08),
+
+          borderRadius:
+              BorderRadius.circular(
+            15,
+          ),
+        ),
+
+        clipBehavior:
+            Clip.antiAlias,
+
+        child: Image.memory(
+          imageBytes,
+          fit: BoxFit.cover,
+
+          errorBuilder:
+              (
+            context,
+            error,
+            stackTrace,
+          ) {
+            return _buildDefaultCategoryIcon();
+          },
+        ),
+      );
+    }
+
     final hasImage =
-        category.imagePath != null &&
-        category.imagePath!.trim().isNotEmpty;
+        imagePath != null &&
+        imagePath.trim().isNotEmpty;
+
+    if (!hasImage) {
+      return _buildDefaultCategoryIcon();
+    }
+
+    final isNetworkImage =
+        imagePath!.startsWith(
+              'http://',
+            ) ||
+            imagePath.startsWith(
+              'https://',
+            );
+
+    if (!isNetworkImage) {
+      return _buildDefaultCategoryIcon();
+    }
 
     return Container(
       width: 60,
       height: 60,
-      decoration: BoxDecoration(
-        color: AppColors.primary.withOpacity(0.08),
-        borderRadius: BorderRadius.circular(15),
+
+      decoration:
+          BoxDecoration(
+        color: AppColors.primary
+            .withOpacity(0.08),
+
+        borderRadius:
+            BorderRadius.circular(
+          15,
+        ),
       ),
-      clipBehavior: Clip.antiAlias,
-      child: hasImage
-          ? Image.network(
-              category.imagePath!,
-              fit: BoxFit.cover,
-              errorBuilder: (
-                context,
-                error,
-                stackTrace,
-              ) {
-                return const Icon(
-                  Icons.category_outlined,
-                  size: 28,
-                  color: AppColors.primary,
-                );
-              },
-            )
-          : const Icon(
-              Icons.category_outlined,
-              size: 28,
-              color: AppColors.primary,
-            ),
+
+      clipBehavior:
+          Clip.antiAlias,
+
+      child: Image.network(
+        imagePath,
+
+        fit: BoxFit.cover,
+
+        errorBuilder:
+            (
+          context,
+          error,
+          stackTrace,
+        ) {
+          return _buildDefaultCategoryIcon();
+        },
+      ),
+    );
+  }
+
+  Widget _buildDefaultCategoryIcon() {
+    return Container(
+      width: 60,
+      height: 60,
+
+      decoration:
+          BoxDecoration(
+        color: AppColors.primary
+            .withOpacity(0.08),
+
+        borderRadius:
+            BorderRadius.circular(
+          15,
+        ),
+      ),
+
+      child: const Icon(
+        Icons.category_outlined,
+        color:
+            AppColors.primary,
+        size: 27,
+      ),
     );
   }
 
@@ -190,49 +381,54 @@ class CategoryMobileCard extends StatelessWidget {
     required String label,
     required String value,
   }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-      ),
-      child: Row(
-        children: [
-          Icon(
-            icon,
-            size: 20,
-            color: AppColors.primary,
-          ),
+    return Row(
+      children: [
+        Icon(
+          icon,
+          size: 18,
+          color:
+              AppColors.primary,
+        ),
 
-          const SizedBox(width: 9),
+        const SizedBox(width: 8),
 
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: AppColors.textGrey,
-                  ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment:
+                CrossAxisAlignment.start,
+
+            children: [
+              Text(
+                label,
+                style:
+                    const TextStyle(
+                  fontSize: 11,
+                  color:
+                      AppColors.textGrey,
                 ),
+              ),
 
-                const SizedBox(height: 3),
+              const SizedBox(height: 2),
 
-                Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textDark,
-                  ),
+              Text(
+                value,
+                maxLines: 1,
+                overflow:
+                    TextOverflow.ellipsis,
+
+                style:
+                    const TextStyle(
+                  fontSize: 13,
+                  fontWeight:
+                      FontWeight.w700,
+                  color:
+                      AppColors.textDark,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
