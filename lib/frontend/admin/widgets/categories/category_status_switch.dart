@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:shop_aura/frontend/theme/app_colors.dart';
 
-class CategoryStatusSwitch extends StatelessWidget {
+class CategoryStatusSwitch extends StatefulWidget {
   final bool isActive;
   final ValueChanged<bool> onChanged;
 
@@ -11,6 +11,41 @@ class CategoryStatusSwitch extends StatelessWidget {
     required this.isActive,
     required this.onChanged,
   });
+
+  @override
+  State<CategoryStatusSwitch> createState() =>
+      _CategoryStatusSwitchState();
+}
+
+class _CategoryStatusSwitchState
+    extends State<CategoryStatusSwitch> {
+  late bool _isActive;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _isActive = widget.isActive;
+  }
+
+  @override
+  void didUpdateWidget(
+    covariant CategoryStatusSwitch oldWidget,
+  ) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.isActive != widget.isActive) {
+      _isActive = widget.isActive;
+    }
+  }
+
+  void _toggleStatus(bool value) {
+    setState(() {
+      _isActive = value;
+    });
+
+    widget.onChanged(value);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +69,7 @@ class CategoryStatusSwitch extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
-              isActive
+              _isActive
                   ? Icons.check_circle_outline_rounded
                   : Icons.pause_circle_outline_rounded,
               color: AppColors.primary,
@@ -46,7 +81,8 @@ class CategoryStatusSwitch extends StatelessWidget {
 
           Expanded(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment:
+                  CrossAxisAlignment.start,
               children: [
                 const Text(
                   'Category Status',
@@ -59,13 +95,19 @@ class CategoryStatusSwitch extends StatelessWidget {
 
                 const SizedBox(height: 4),
 
-                Text(
-                  isActive
-                      ? 'This category is visible and active'
-                      : 'This category is currently inactive',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textGrey,
+                AnimatedSwitcher(
+                  duration: const Duration(
+                    milliseconds: 200,
+                  ),
+                  child: Text(
+                    _isActive
+                        ? 'This category is visible and active'
+                        : 'This category is currently inactive',
+                    key: ValueKey(_isActive),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textGrey,
+                    ),
                   ),
                 ),
               ],
@@ -75,12 +117,13 @@ class CategoryStatusSwitch extends StatelessWidget {
           const SizedBox(width: 10),
 
           Switch(
-            value: isActive,
-            onChanged: onChanged,
+            value: _isActive,
+            onChanged: _toggleStatus,
             activeColor: Colors.white,
             activeTrackColor: AppColors.primary,
             inactiveThumbColor: Colors.white,
-            inactiveTrackColor: Colors.grey.shade400,
+            inactiveTrackColor:
+                Colors.grey.shade400,
           ),
         ],
       ),

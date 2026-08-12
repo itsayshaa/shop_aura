@@ -5,7 +5,7 @@ import 'package:shop_aura/frontend/admin/widgets/categories/category_action_butt
 import 'package:shop_aura/frontend/admin/widgets/categories/category_status_badge.dart';
 import 'package:shop_aura/frontend/theme/app_colors.dart';
 
-class CategoryTableRow extends StatelessWidget {
+class CategoryTableRow extends StatefulWidget {
   final CategoryModel category;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
@@ -16,6 +16,35 @@ class CategoryTableRow extends StatelessWidget {
     required this.onEdit,
     required this.onDelete,
   });
+
+  @override
+  State<CategoryTableRow> createState() =>
+      _CategoryTableRowState();
+}
+
+class _CategoryTableRowState
+    extends State<CategoryTableRow> {
+  late CategoryModel _category;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _category = widget.category;
+  }
+
+  @override
+  void didUpdateWidget(
+    covariant CategoryTableRow oldWidget,
+  ) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.category != widget.category) {
+      setState(() {
+        _category = widget.category;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +71,7 @@ class CategoryTableRow extends StatelessWidget {
           Expanded(
             flex: 3,
             child: Text(
-              category.name,
+              _category.name,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
@@ -56,7 +85,7 @@ class CategoryTableRow extends StatelessWidget {
           Expanded(
             flex: 2,
             child: Text(
-              category.slug,
+              _category.slug,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
@@ -69,7 +98,7 @@ class CategoryTableRow extends StatelessWidget {
           Expanded(
             flex: 2,
             child: Text(
-              category.parentName,
+              _category.parentName,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
@@ -82,7 +111,7 @@ class CategoryTableRow extends StatelessWidget {
           SizedBox(
             width: 105,
             child: Text(
-              '${category.productCount}',
+              '${_category.productCount}',
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
@@ -94,15 +123,15 @@ class CategoryTableRow extends StatelessWidget {
           SizedBox(
             width: 145,
             child: CategoryStatusBadge(
-              isActive: category.isActive,
+              isActive: _category.isActive,
             ),
           ),
 
           SizedBox(
             width: 110,
             child: CategoryActionButtons(
-              onEdit: onEdit,
-              onDelete: onDelete,
+              onEdit: widget.onEdit,
+              onDelete: widget.onDelete,
             ),
           ),
         ],
@@ -111,12 +140,25 @@ class CategoryTableRow extends StatelessWidget {
   }
 
   Widget _buildCategoryImage() {
-    if (category.imagePath != null &&
-        category.imagePath!.trim().isNotEmpty) {
+    final imagePath = _category.imagePath;
+
+    final hasImage =
+        imagePath != null &&
+        imagePath.trim().isNotEmpty;
+
+    if (!hasImage) {
+      return _imagePlaceholder();
+    }
+
+    final isNetworkImage =
+        imagePath.startsWith('http://') ||
+        imagePath.startsWith('https://');
+
+    if (isNetworkImage) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(12),
         child: Image.network(
-          category.imagePath!,
+          imagePath,
           width: 58,
           height: 58,
           fit: BoxFit.cover,

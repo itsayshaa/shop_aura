@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:shop_aura/frontend/theme/app_colors.dart';
 
-class CategoryDropdownField extends StatelessWidget {
+class CategoryDropdownField extends StatefulWidget {
   final String label;
   final String hint;
   final String? value;
@@ -23,28 +23,85 @@ class CategoryDropdownField extends StatelessWidget {
   });
 
   @override
+  State<CategoryDropdownField> createState() =>
+      _CategoryDropdownFieldState();
+}
+
+class _CategoryDropdownFieldState
+    extends State<CategoryDropdownField> {
+  String? _selectedValue;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedValue = _getValidValue(widget.value);
+  }
+
+  @override
+  void didUpdateWidget(
+    covariant CategoryDropdownField oldWidget,
+  ) {
+    super.didUpdateWidget(oldWidget);
+
+    // Update internal value when the parent changes the value.
+    if (oldWidget.value != widget.value ||
+        oldWidget.items != widget.items) {
+      final newValue = _getValidValue(widget.value);
+
+      if (newValue != _selectedValue) {
+        setState(() {
+          _selectedValue = newValue;
+        });
+      }
+    }
+  }
+
+  String? _getValidValue(String? value) {
+    if (value == null) {
+      return null;
+    }
+
+    if (widget.items.contains(value)) {
+      return value;
+    }
+
+    return null;
+  }
+
+  void _handleChanged(String? value) {
+    setState(() {
+      _selectedValue = value;
+    });
+
+    widget.onChanged(value);
+  }
+
+  @override
   Widget build(BuildContext context) {
     return DropdownButtonFormField<String>(
-      value: value,
+      value: _getValidValue(_selectedValue),
       isExpanded: true,
-      validator: validator,
-      onChanged: onChanged,
+      validator: widget.validator,
+      onChanged: _handleChanged,
+
       icon: const Icon(
         Icons.keyboard_arrow_down_rounded,
         color: AppColors.textGrey,
       ),
+
       style: const TextStyle(
         fontSize: 14,
         color: AppColors.textDark,
       ),
-      decoration: InputDecoration(
-        labelText: label,
-        hintText: hint,
 
-        prefixIcon: prefixIcon == null
+      decoration: InputDecoration(
+        labelText: widget.label,
+        hintText: widget.hint,
+
+        prefixIcon: widget.prefixIcon == null
             ? null
             : Icon(
-                prefixIcon,
+                widget.prefixIcon,
                 color: AppColors.textGrey,
               ),
 
@@ -70,40 +127,48 @@ class CategoryDropdownField extends StatelessWidget {
           ),
         ),
 
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(
+        focusedBorder: const OutlineInputBorder(
+          borderRadius: BorderRadius.all(
+            Radius.circular(12),
+          ),
+          borderSide: BorderSide(
             color: AppColors.primary,
             width: 1.5,
           ),
         ),
 
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(
+        errorBorder: const OutlineInputBorder(
+          borderRadius: BorderRadius.all(
+            Radius.circular(12),
+          ),
+          borderSide: BorderSide(
             color: Colors.red,
           ),
         ),
 
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(
+        focusedErrorBorder: const OutlineInputBorder(
+          borderRadius: BorderRadius.all(
+            Radius.circular(12),
+          ),
+          borderSide: BorderSide(
             color: Colors.red,
             width: 1.5,
           ),
         ),
       ),
 
-      items: items.map((item) {
-        return DropdownMenuItem<String>(
-          value: item,
-          child: Text(
-            item,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        );
-      }).toList(),
+      items: widget.items.map(
+        (item) {
+          return DropdownMenuItem<String>(
+            value: item,
+            child: Text(
+              item,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          );
+        },
+      ).toList(),
     );
   }
 }
