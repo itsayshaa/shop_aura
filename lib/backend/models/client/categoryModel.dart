@@ -36,7 +36,7 @@ class CategoryModel {
 
       parentCategories: json["parentCategories"]?.toString(),
 
-      icon: json["icons"]?.toString() ?? "category",
+      icon: json["icon"]?.toString() ?? "category",
 
       status: json["status"] ?? "",
 

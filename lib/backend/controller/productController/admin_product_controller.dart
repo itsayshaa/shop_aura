@@ -146,20 +146,20 @@ Future<Response> adminAddProduct(
             as Map<String, dynamic>;
 
     final categoryId =
-        data['categoryId']?.toString();
+        data['categoryId']?.toString() ?? "34785687t";
 
-    if (categoryId == null ||
-        categoryId.isEmpty) {
-      return Response(
-        400,
-        body: jsonEncode({
-          'success': false,
-          'message':
-              'Category ID is required',
-        }),
-        headers: _jsonHeaders,
-      );
-    }
+    // if (categoryId == null ||
+    //     categoryId.isEmpty) {
+    //   return Response(
+    //     400,
+    //     body: jsonEncode({
+    //       'success': false,
+    //       'message':
+    //           'Category ID is required',
+    //     }),
+    //     headers: _jsonHeaders,
+    //   );
+    // }
 
    if (ObjectId.tryParse(categoryId) == null) {
       return Response(
@@ -187,22 +187,22 @@ Future<Response> adminAddProduct(
         headers: _jsonHeaders,
       );
     }
-final category = await MongoService.categories.findOne(
-  where.id(ObjectId.fromHexString(categoryId)),
-);
+// final category = await MongoService.categories.findOne(
+//   where.id(ObjectId.fromHexString(categoryId)),
+// );
 
-if (category == null) {
-  return Response(
-    404,
-    body: jsonEncode({
-      'success': false,
-      'message': 'Category not found',
-    }),
-    headers: _jsonHeaders,
-  );
-}
+// if (category == null) {
+//   return Response(
+//     404,
+//     body: jsonEncode({
+//       'success': false,
+//       'message': 'Category not found',
+//     }),
+//     headers: _jsonHeaders,
+//   );
+// }
 
-final categoryName = category['name'];
+// final categoryName = category['name'];
 List<String> colors = [
   "red",
   "blue",
@@ -215,7 +215,7 @@ List<String> size = [
     final product = ProductsModel(
   categoryId: ObjectId.fromHexString(categoryId),
 
-  categoryName: categoryName,
+  categoryName: "categoryName",
 
   productName: name,
 
@@ -286,7 +286,9 @@ Future<Response> adminUpdateProduct(
   String id,
 ) async {
   try {
-    if (ObjectId.tryParse(id) == null) {
+    final productId = ObjectId.tryParse(id);
+
+    if (productId == null) {
       return Response(
         400,
         body: jsonEncode({
@@ -297,125 +299,88 @@ Future<Response> adminUpdateProduct(
       );
     }
 
-    final body =
-        await request.readAsString();
+    final existingProduct =
+        await MongoService.products.findOne(
+      where.id(productId),
+    );
+    
+    if (existingProduct == null) {
+      return Response(
+        404,
+        body: jsonEncode({
+          'success': false,
+          'message': 'Product not found',
+        }),
+        headers: _jsonHeaders,
+      );
+    }
+
+    final body = await request.readAsString();
 
     if (body.trim().isEmpty) {
       return Response(
         400,
         body: jsonEncode({
           'success': false,
-          'message':
-              'Product data is required',
+          'message': 'Product data is required',
         }),
         headers: _jsonHeaders,
       );
     }
 
     final data =
-        jsonDecode(body)
-            as Map<String, dynamic>;
+        jsonDecode(body) as Map<String, dynamic>;
 
-    final categoryId =
-        data['categoryId']?.toString();
+    final updateData = {
+      'name': data['name']?.toString() ?? '',
+      'productName': data['name']?.toString() ?? '',
 
-   if (categoryId == null ||
-    ObjectId.tryParse(categoryId) == null) {
-      return Response(
-        400,
-        body: jsonEncode({
-          'success': false,
-          'message':
-              'Valid category ID is required',
-        }),
-        headers: _jsonHeaders,
-      );
-    }
-final category = await MongoService.categories.findOne(
-  where.id(ObjectId.fromHexString(categoryId)),
-);
+      'category':
+          data['category']?.toString() ?? '',
 
-if (category == null) {
-  return Response(
-    404,
-    body: jsonEncode({
-      'success': false,
-      'message': 'Category not found',
-    }),
-    headers: _jsonHeaders,
-  );
-}
+      'categoryName':
+          data['category']?.toString() ?? '',
 
-final categoryName = category['name'];
-List<String> colors = [
-  "red",
-  "blue",
-  "green"
-]; 
-List<String> size = [
-  "10",
-  "20"
-];
-final name =
-        data['name']?.toString() ?? '';
-final product = ProductsModel(
-  categoryId: ObjectId.fromHexString(categoryId),
+      'brand':
+          data['brand']?.toString() ?? '',
 
-  categoryName: categoryName,
+      'price':
+          (data['price'] ?? 0).toDouble(),
 
-  productName: name,
+      'stock':
+          (data['stock'] ?? 0).toInt(),
 
-  brand: data['brand']?.toString() ?? '',
+      'status':
+          data['status']?.toString() ?? 'Active',
 
-  description: data['description']?.toString() ?? '',
+      'icon':
+          data['icon']?.toString() ?? '',
 
-  productImage: List<String>.from(
-    data['images'] ?? [],
-  ),
+      'updatedAt': DateTime.now(),
+    };
 
-  color: colors,
+    final result =
+        await MongoService.products.updateOne(
+      where.id(productId),
+      {
+        r'$set': updateData,
+      },
+    );
 
-  size: size,
-
-  weight: data['weight']?.toString() ?? "",
-
-  status: data['status']?.toString() ?? "Available",
-
-  price: (data['price'] ?? 0).toDouble(),
-
-  rating: (data['rating'] ?? 0).toDouble(),
-
-  reviews: (data['reviews'] ?? 0).toInt(),
-
-  stock: (data['stock'] ?? 0).toInt(),
-
-  discountPrice:
-      (data['discount'] ?? 0).toDouble(),
-
-  isActive:
-      data['isActive'] ?? true,
-
-  isTrending:
-      data['isTrending'] ?? false,
-
-  isDeleted: false,
-
-  createdAt: DateTime.now(),
-
-  updatedAt: DateTime.now(),
-);
-    await AdminProductService
-        .updateProduct(product);
+    print(
+      'Modified documents: ${result.nModified}',
+    );
 
     return Response.ok(
       jsonEncode({
         'success': true,
-        'message':
-            'Product updated successfully',
+        'message': 'Product updated successfully',
       }),
       headers: _jsonHeaders,
     );
   } catch (e) {
+    print('UPDATE PRODUCT ERROR: $e');
+
     return Response.internalServerError(
       body: jsonEncode({
         'success': false,
@@ -425,7 +390,6 @@ final product = ProductsModel(
     );
   }
 }
-
 Future<Response> adminDeleteProduct(
   Request request,
   String id,

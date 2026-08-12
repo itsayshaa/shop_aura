@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:shop_aura/frontend/admin/screens/products/add_product_screen.dart';
+import 'package:shop_aura/frontend/admin/service/productService.dart';
 import 'package:shop_aura/frontend/admin/widgets/products/product_filter_card.dart';
 import 'package:shop_aura/frontend/admin/widgets/products/product_image_box.dart';
 import 'package:shop_aura/frontend/admin/widgets/products/product_mobile_card.dart';
@@ -22,46 +23,41 @@ class _ProductsScreenState extends State<ProductsScreen> {
   String selectedCategory = 'All Categories';
   String selectedBrand = 'All Brands';
   String selectedStatus = 'All Status';
-
-  final List<Map<String, dynamic>> products = [
-    {
-      'name': 'Samsung Galaxy S24 Ultra',
-      'category': 'Mobiles',
-      'brand': 'Samsung',
-      'price': 129999,
-      'stock': 20,
-      'status': 'Active',
-    },
-    {
-      'name': 'Boat Airdopes 141',
-      'category': 'Electronics',
-      'brand': 'Boat',
-      'price': 1499,
-      'stock': 8,
-      'status': 'Active',
-    },
-    {
-      'name': 'Hawkins Pressure Cooker',
-      'category': 'Kitchen',
-      'brand': 'Hawkins',
-      'price': 2499,
-      'stock': 40,
-      'status': 'Active',
-    },
-    {
-      'name': 'Apple iPhone 15 Pro',
-      'category': 'Mobiles',
-      'brand': 'Apple',
-      'price': 134900,
-      'stock': 0,
-      'status': 'Inactive',
-    },
-  ];
-
+  List<Map<String, dynamic>> products = [];
+  bool isLoading = true;
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProducts();
+  }
+
+  Future<void> _loadProducts() async {
+    try {
+      final data = await ProductService.getProducts();
+
+      if (!mounted) return;
+
+      setState(() {
+        products = data;
+        isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        isLoading = false;
+      });
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Failed to load products: $e')));
+    }
   }
 
   List<Map<String, dynamic>> get filteredProducts {
@@ -86,25 +82,79 @@ class _ProductsScreenState extends State<ProductsScreen> {
     }).toList();
   }
 
-  Future<void> _addProduct() async {
-    final newProduct = await Navigator.push<Map<String, dynamic>>(
-      context,
-      MaterialPageRoute(builder: (context) => const AddProductScreen()),
-    );
+Future<void> _addProduct() async {
+  final newProduct =
+      await Navigator.push<Map<String, dynamic>>(
+    context,
+    MaterialPageRoute(
+      builder: (context) =>
+          const AddProductScreen(),
+    ),
+  );
 
-    if (newProduct == null) return;
+  if (newProduct == null) {
+    return;
+  }
 
+  try {
     setState(() {
-      products.add(newProduct);
+      isLoading = true;
     });
+
+    print('========== PRODUCT FROM FORM ==========');
+    print(newProduct);
+
+    final success =
+        await ProductService.addProduct(
+      newProduct,
+    );
 
     if (!mounted) return;
 
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Product added successfully')));
-  }
+    if (!success) {
+      setState(() {
+        isLoading = false;
+      });
 
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Failed to add product',
+          ),
+        ),
+      );
+
+      return;
+    }
+
+    // Get fresh data from MongoDB
+    await _loadProducts();
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Product added successfully',
+        ),
+      ),
+    );
+  } catch (e) {
+    if (!mounted) return;
+
+    setState(() {
+      isLoading = false;
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Error adding product: $e',
+        ),
+      ),
+    );
+  }
+}
   void _clearFilters() {
     setState(() {
       _searchController.clear();
@@ -293,14 +343,20 @@ class _ProductsScreenState extends State<ProductsScreen> {
       text: product['stock'].toString(),
     );
 
-    String editStatus = product['status'].toString();
+    final iconController = TextEditingController(
+      text: product['icon']?.toString() ?? '',
+    );
+
+    String editStatus =
+        product['status']?.toString().toLowerCase() == 'inactive'
+        ? 'Inactive'
+        : 'Active';
 
     final updated = await showDialog<bool>(
       context: context,
-
       builder: (dialogContext) {
         return StatefulBuilder(
-          builder: (context, setDialogState) {
+          builder: (stateContext, setDialogState) {
             return AlertDialog(
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
@@ -309,9 +365,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
               title: const Row(
                 children: [
                   Icon(Icons.edit_outlined, color: AppColors.primary),
-
                   SizedBox(width: 10),
-
                   Text('Edit Product'),
                 ],
               ),
@@ -322,70 +376,70 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 child: SingleChildScrollView(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
-
                     children: [
+                      // Product Name
                       _editTextField(
                         controller: nameController,
-
                         label: 'Product Name',
-
                         icon: Icons.inventory_2_outlined,
                       ),
 
                       const SizedBox(height: 13),
 
+                      // Category
                       _editTextField(
                         controller: categoryController,
-
                         label: 'Category',
-
                         icon: Icons.category_outlined,
                       ),
 
                       const SizedBox(height: 13),
 
+                      // Brand
                       _editTextField(
                         controller: brandController,
-
                         label: 'Brand',
-
                         icon: Icons.business_outlined,
                       ),
 
                       const SizedBox(height: 13),
 
+                      // Price
                       _editTextField(
                         controller: priceController,
-
                         label: 'Price',
-
                         icon: Icons.currency_rupee,
-
                         keyboardType: TextInputType.number,
                       ),
 
                       const SizedBox(height: 13),
 
+                      // Stock
                       _editTextField(
                         controller: stockController,
-
                         label: 'Stock',
-
                         icon: Icons.inventory_outlined,
-
                         keyboardType: TextInputType.number,
                       ),
 
                       const SizedBox(height: 13),
 
+                      // Icon
+                      _editTextField(
+                        controller: iconController,
+                        label: 'Icon',
+                        icon: Icons.image_outlined,
+                      ),
+
+                      const SizedBox(height: 13),
+
+                      // Status
                       DropdownButtonFormField<String>(
                         value: editStatus,
 
                         decoration: InputDecoration(
                           labelText: 'Status',
-
                           prefixIcon: const Icon(Icons.check_circle_outline),
-
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -394,21 +448,17 @@ class _ProductsScreenState extends State<ProductsScreen> {
                         items: const [
                           DropdownMenuItem(
                             value: 'Active',
-
                             child: Text('Active'),
                           ),
 
                           DropdownMenuItem(
                             value: 'Inactive',
-
                             child: Text('Inactive'),
                           ),
                         ],
 
                         onChanged: (value) {
-                          if (value == null) {
-                            return;
-                          }
+                          if (value == null) return;
 
                           setDialogState(() {
                             editStatus = value;
@@ -421,65 +471,138 @@ class _ProductsScreenState extends State<ProductsScreen> {
               ),
 
               actions: [
+                // Cancel
                 TextButton(
                   onPressed: () {
                     Navigator.pop(dialogContext, false);
                   },
-
                   child: const Text('Cancel'),
                 ),
 
-                ElevatedButton(
-                  onPressed: () {
-                    final name = nameController.text.trim();
+                // Save
+ElevatedButton(
+  onPressed: () async {
 
-                    final category = categoryController.text.trim();
+    final name = nameController.text.trim();
+    final category = categoryController.text.trim();
+    final brand = brandController.text.trim();
+    final icon = iconController.text.trim();
 
-                    final brand = brandController.text.trim();
+    final price = double.tryParse(
+      priceController.text.trim(),
+    );
 
-                    final price = int.tryParse(priceController.text.trim());
+    final stock = int.tryParse(
+      stockController.text.trim(),
+    );
 
-                    final stock = int.tryParse(stockController.text.trim());
+    if (name.isEmpty ||
+        category.isEmpty ||
+        brand.isEmpty ||
+        price == null ||
+        stock == null) {
 
-                    if (name.isEmpty ||
-                        category.isEmpty ||
-                        brand.isEmpty ||
-                        price == null ||
-                        stock == null) {
-                      ScaffoldMessenger.of(dialogContext).showSnackBar(
-                        const SnackBar(
-                          content: Text('Please enter all product details'),
-                        ),
-                      );
+      if (!dialogContext.mounted) return;
 
-                      return;
-                    }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Please enter all required product details',
+          ),
+        ),
+      );
 
-                    setState(() {
-                      product['name'] = name;
+      return;
+    }
 
-                      product['category'] = category;
 
-                      product['brand'] = brand;
+    String? productId = product['_id']?.toString();
 
-                      product['price'] = price;
 
-                      product['stock'] = stock;
+    if (productId == null || productId.isEmpty) {
 
-                      product['status'] = editStatus;
-                    });
+      if (!dialogContext.mounted) return;
 
-                    Navigator.pop(dialogContext, true);
-                  },
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Product ID is missing'),
+        ),
+      );
 
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
+      return;
+    }
 
-                    foregroundColor: Colors.white,
-                  ),
+    // If ID comes as ObjectId("xxxxx")
+    if (productId.startsWith('ObjectId(')) {
+      productId = productId
+          .replaceAll('ObjectId("', '')
+          .replaceAll('")', '');
+    }
 
-                  child: const Text('Save Changes'),
-                ),
+    final updatedProduct = {
+  'name': name,
+  'brand': brand,
+  'category': category,
+  'price': price,
+  'stock': stock,
+  'status': editStatus,
+  'icon': icon,
+};
+
+try {
+  final success = await ProductService.updateProduct(
+    productId,
+    updatedProduct,
+  );
+
+  if (!success) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Failed to update product'),
+      ),
+    );
+
+    return;
+  }
+
+  if (!mounted) return;
+
+  setState(() {
+    product['name'] = name;
+    product['category'] = category;
+    product['brand'] = brand;
+    product['price'] = price;
+    product['stock'] = stock;
+    product['status'] = editStatus;
+    product['icon'] = icon;
+  });
+
+  Navigator.pop(dialogContext, true);
+
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(
+      content: Text('Product updated successfully'),
+    ),
+  );
+} catch (e, stackTrace) {
+  if (!mounted) return;
+
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text('Error updating product: $e'),
+    ),
+  );
+}
+  },
+  style: ElevatedButton.styleFrom(
+    backgroundColor: AppColors.primary,
+    foregroundColor: Colors.white,
+  ),
+  child: const Text('Save Changes'),
+)
+
               ],
             );
           },
@@ -487,12 +610,15 @@ class _ProductsScreenState extends State<ProductsScreen> {
       },
     );
 
+    // Dispose controllers
     nameController.dispose();
     categoryController.dispose();
     brandController.dispose();
     priceController.dispose();
     stockController.dispose();
+    iconController.dispose();
 
+    // Success message
     if (updated == true && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Product updated successfully')),

@@ -10,7 +10,7 @@ class ProductStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isActive = status == 'Active';
+    final isActive = status.toLowerCase() == 'active';
 
     return Container(
       padding: const EdgeInsets.symmetric(
