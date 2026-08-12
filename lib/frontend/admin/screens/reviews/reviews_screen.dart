@@ -14,12 +14,26 @@ class ReviewsScreen extends StatefulWidget {
 }
 
 class _ReviewsScreenState extends State<ReviewsScreen> {
+  // ============================================================
+  // CONTROLLERS
+  // ============================================================
+
   final TextEditingController _searchController =
       TextEditingController();
+
+  // ============================================================
+  // STATE
+  // ============================================================
 
   String _searchText = '';
 
   ReviewStatus? _selectedStatus;
+
+  bool _isLoading = false;
+
+  // ============================================================
+  // DYNAMIC REVIEW DATA
+  // ============================================================
 
   final List<ReviewModel> _reviews = [
     ReviewModel(
@@ -107,15 +121,28 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
     ),
   ];
 
+  // ============================================================
+  // FILTERED REVIEWS
+  // ============================================================
+
   List<ReviewModel> get _filteredReviews {
     final query = _searchText.trim().toLowerCase();
 
     return _reviews.where((review) {
+      final customerName =
+          review.customerName.toLowerCase();
+
+      final productName =
+          review.productName.toLowerCase();
+
+      final reviewText =
+          review.review.toLowerCase();
+
       final matchesSearch =
           query.isEmpty ||
-          review.customerName.toLowerCase().contains(query) ||
-          review.productName.toLowerCase().contains(query) ||
-          review.review.toLowerCase().contains(query);
+          customerName.contains(query) ||
+          productName.contains(query) ||
+          reviewText.contains(query);
 
       final matchesStatus =
           _selectedStatus == null ||
@@ -124,6 +151,12 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
       return matchesSearch && matchesStatus;
     }).toList();
   }
+
+  // ============================================================
+  // STATISTICS
+  // ============================================================
+
+  int get _totalCount => _reviews.length;
 
   int get _publishedCount {
     return _reviews
@@ -152,32 +185,71 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
         .length;
   }
 
+  // ============================================================
+  // LIFECYCLE
+  // ============================================================
+
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
   }
 
+  // ============================================================
+  // SEARCH
+  // ============================================================
+
+  void _onSearchChanged(String value) {
+    setState(() {
+      _searchText = value;
+    });
+  }
+
+  void _clearSearch() {
+    _searchController.clear();
+
+    setState(() {
+      _searchText = '';
+    });
+  }
+
+  // ============================================================
+  // STATUS FILTER
+  // ============================================================
+
+  void _onStatusChanged(ReviewStatus? value) {
+    setState(() {
+      _selectedStatus = value;
+    });
+  }
+
+  // ============================================================
+  // OPEN DETAILS
+  // ============================================================
+
   void _openReviewDetails(ReviewModel review) {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) {
-          return ReviewDetailsScreen(
-            review: review,
-          );
-        },
+        builder: (_) => ReviewDetailsScreen(
+          review: review,
+        ),
       ),
     );
   }
 
-  void _changeReviewStatus(ReviewModel review) {
-    final isPublished =
-        review.status == ReviewStatus.published;
+  // ============================================================
+  // CHANGE STATUS
+  // ============================================================
 
-    final newStatus = isPublished
-        ? ReviewStatus.hidden
-        : ReviewStatus.published;
+  void _changeReviewStatus(ReviewModel review) {
+    final ReviewStatus newStatus;
+
+    if (review.status == ReviewStatus.published) {
+      newStatus = ReviewStatus.hidden;
+    } else {
+      newStatus = ReviewStatus.published;
+    }
 
     setState(() {
       final index = _reviews.indexWhere(
@@ -191,16 +263,17 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
       }
     });
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          isPublished
-              ? '${review.customerName}\'s review was hidden'
-              : '${review.customerName}\'s review was published',
-        ),
-      ),
-    );
+    final message =
+        newStatus == ReviewStatus.published
+            ? '${review.customerName}\'s review was published'
+            : '${review.customerName}\'s review was hidden';
+
+    _showMessage(message);
   }
+
+  // ============================================================
+  // DELETE REVIEW
+  // ============================================================
 
   void _deleteReview(ReviewModel review) {
     showDialog(
@@ -234,12 +307,8 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
 
                 Navigator.pop(dialogContext);
 
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      'Review deleted successfully',
-                    ),
-                  ),
+                _showMessage(
+                  'Review deleted successfully',
                 );
               },
               style: ElevatedButton.styleFrom(
@@ -255,6 +324,24 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
       },
     );
   }
+
+  // ============================================================
+  // SNACKBAR
+  // ============================================================
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+        ),
+      );
+  }
+
+  // ============================================================
+  // BUILD
+  // ============================================================
 
   @override
   Widget build(BuildContext context) {
@@ -292,35 +379,8 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
                 }
 
                 if (isMobile) {
-                  return Column(
-                    children: reviews.map(
-                      (review) {
-                        return Padding(
-                          padding:
-                              const EdgeInsets.only(
-                            bottom: 14,
-                          ),
-                          child: ReviewMobileCard(
-                            review: review,
-                            onView: () {
-                              _openReviewDetails(
-                                review,
-                              );
-                            },
-                            onStatusChange: () {
-                              _changeReviewStatus(
-                                review,
-                              );
-                            },
-                            onDelete: () {
-                              _deleteReview(
-                                review,
-                              );
-                            },
-                          ),
-                        );
-                      },
-                    ).toList(),
+                  return _buildMobileReviews(
+                    reviews,
                   );
                 }
 
@@ -338,6 +398,42 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
       ),
     );
   }
+
+  // ============================================================
+  // MOBILE REVIEWS
+  // ============================================================
+
+  Widget _buildMobileReviews(
+    List<ReviewModel> reviews,
+  ) {
+    return Column(
+      children: reviews.map((review) {
+        return Padding(
+          padding:
+              const EdgeInsets.only(bottom: 14),
+          child: ReviewMobileCard(
+            review: review,
+
+            onView: () {
+              _openReviewDetails(review);
+            },
+
+            onStatusChange: () {
+              _changeReviewStatus(review);
+            },
+
+            onDelete: () {
+              _deleteReview(review);
+            },
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  // ============================================================
+  // HEADER
+  // ============================================================
 
   Widget _buildHeader() {
     return const Column(
@@ -366,6 +462,10 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
     );
   }
 
+  // ============================================================
+  // STATISTICS
+  // ============================================================
+
   Widget _buildStatistics() {
     return LayoutBuilder(
       builder: (
@@ -378,7 +478,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
         final cards = [
           _buildStatCard(
             title: 'Total Reviews',
-            value: _reviews.length.toString(),
+            value: _totalCount.toString(),
             icon: Icons.reviews_outlined,
           ),
 
@@ -435,6 +535,10 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
       },
     );
   }
+
+  // ============================================================
+  // STAT CARD
+  // ============================================================
 
   Widget _buildStatCard({
     required String title,
@@ -507,6 +611,10 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
     );
   }
 
+  // ============================================================
+  // FILTERS
+  // ============================================================
+
   Widget _buildFilters() {
     return LayoutBuilder(
       builder: (
@@ -553,26 +661,42 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
     );
   }
 
+  // ============================================================
+  // SEARCH FIELD
+  // ============================================================
+
   Widget _buildSearchField() {
     return TextField(
       controller: _searchController,
-      onChanged: (value) {
-        setState(() {
-          _searchText = value;
-        });
-      },
+      onChanged: _onSearchChanged,
+      style: const TextStyle(
+        color: AppColors.textDark,
+      ),
       decoration: InputDecoration(
         hintText:
             'Search customer, product or review...',
+
         prefixIcon: const Icon(
           Icons.search_rounded,
         ),
+
+        suffixIcon: _searchText.isNotEmpty
+            ? IconButton(
+                onPressed: _clearSearch,
+                icon: const Icon(
+                  Icons.clear_rounded,
+                ),
+              )
+            : null,
+
         filled: true,
         fillColor: Colors.white,
+
         contentPadding:
             const EdgeInsets.symmetric(
           vertical: 17,
         ),
+
         border: OutlineInputBorder(
           borderRadius:
               BorderRadius.circular(15),
@@ -580,6 +704,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
             color: Colors.grey.shade200,
           ),
         ),
+
         enabledBorder:
             OutlineInputBorder(
           borderRadius:
@@ -588,6 +713,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
             color: Colors.grey.shade200,
           ),
         ),
+
         focusedBorder:
             OutlineInputBorder(
           borderRadius:
@@ -601,19 +727,26 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
     );
   }
 
+  // ============================================================
+  // STATUS FILTER
+  // ============================================================
+
   Widget _buildStatusFilter() {
     return DropdownButtonFormField<
         ReviewStatus?>(
       value: _selectedStatus,
       isExpanded: true,
+
       decoration: InputDecoration(
         filled: true,
         fillColor: Colors.white,
+
         contentPadding:
             const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 4,
         ),
+
         border: OutlineInputBorder(
           borderRadius:
               BorderRadius.circular(15),
@@ -621,6 +754,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
             color: Colors.grey.shade200,
           ),
         ),
+
         enabledBorder:
             OutlineInputBorder(
           borderRadius:
@@ -629,6 +763,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
             color: Colors.grey.shade200,
           ),
         ),
+
         focusedBorder:
             OutlineInputBorder(
           borderRadius:
@@ -639,9 +774,11 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
           ),
         ),
       ),
+
       hint: const Text(
         'All Status',
       ),
+
       items: [
         const DropdownMenuItem<
             ReviewStatus?>(
@@ -663,15 +800,20 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
           },
         ),
       ],
-      onChanged: (value) {
-        setState(() {
-          _selectedStatus = value;
-        });
-      },
+
+      onChanged: _onStatusChanged,
     );
   }
 
+  // ============================================================
+  // EMPTY STATE
+  // ============================================================
+
   Widget _buildEmptyState() {
+    final hasFilters =
+        _searchText.isNotEmpty ||
+        _selectedStatus != null;
+
     return Container(
       width: double.infinity,
       padding:
@@ -687,19 +829,21 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
           color: Colors.grey.shade200,
         ),
       ),
-      child: const Column(
+      child: Column(
         children: [
-          Icon(
+          const Icon(
             Icons.rate_review_outlined,
             size: 55,
             color: AppColors.textGrey,
           ),
 
-          SizedBox(height: 15),
+          const SizedBox(height: 15),
 
           Text(
-            'No reviews found',
-            style: TextStyle(
+            hasFilters
+                ? 'No matching reviews'
+                : 'No reviews found',
+            style: const TextStyle(
               fontSize: 18,
               fontWeight:
                   FontWeight.w700,
@@ -708,17 +852,38 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
             ),
           ),
 
-          SizedBox(height: 6),
+          const SizedBox(height: 6),
 
           Text(
-            'Try changing the search or status filter.',
-            textAlign:
-                TextAlign.center,
-            style: TextStyle(
+            hasFilters
+                ? 'Try changing your search or status filter.'
+                : 'There are no customer reviews yet.',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
               color:
                   AppColors.textGrey,
             ),
           ),
+
+          if (hasFilters) ...[
+            const SizedBox(height: 18),
+
+            OutlinedButton.icon(
+              onPressed: () {
+                _clearSearch();
+
+                setState(() {
+                  _selectedStatus = null;
+                });
+              },
+              icon: const Icon(
+                Icons.clear_all_rounded,
+              ),
+              label: const Text(
+                'Clear Filters',
+              ),
+            ),
+          ],
         ],
       ),
     );

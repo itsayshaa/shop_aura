@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -21,20 +21,31 @@ class AddCategoryScreen extends StatefulWidget {
   });
 
   @override
-  State<AddCategoryScreen> createState() => _AddCategoryScreenState();
+  State<AddCategoryScreen> createState() =>
+      _AddCategoryScreenState();
 }
 
-class _AddCategoryScreenState extends State<AddCategoryScreen> {
+class _AddCategoryScreenState
+    extends State<AddCategoryScreen> {
   final _formKey = GlobalKey<FormState>();
 
   late final TextEditingController _nameController;
   late final TextEditingController _slugController;
-  late final TextEditingController _descriptionController;
+  late final TextEditingController
+      _descriptionController;
 
   String? _selectedParentCategory;
-  String _selectedCategoryType = 'Main Category';
 
-  File? _categoryImage;
+  String _selectedCategoryType =
+      'Main Category';
+
+  /// New image selected from gallery.
+  Uint8List? _categoryImageBytes;
+
+  /// Existing stored image URL/path.
+  String? _existingImagePath;
+
+  String? _categoryImageName;
 
   bool _isActive = true;
   bool _isSaving = false;
@@ -53,7 +64,8 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
     'Sub Category',
   ];
 
-  bool get _isEditing => widget.category != null;
+  bool get _isEditing =>
+      widget.category != null;
 
   @override
   void initState() {
@@ -69,35 +81,36 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
       text: category?.slug ?? '',
     );
 
-    _descriptionController = TextEditingController(
+    _descriptionController =
+        TextEditingController(
       text: category?.description ?? '',
     );
 
-    _selectedParentCategory = category?.parentName;
+    _selectedParentCategory =
+        category?.parentName;
 
     if (_selectedParentCategory != null &&
-        !_parentCategories.contains(_selectedParentCategory)) {
+        !_parentCategories.contains(
+          _selectedParentCategory,
+        )) {
       _selectedParentCategory = null;
     }
 
-    _selectedCategoryType = _selectedParentCategory == null
-        ? 'Main Category'
-        : 'Sub Category';
+    _selectedCategoryType =
+        _selectedParentCategory == null
+            ? 'Main Category'
+            : 'Sub Category';
 
-    // If editing and the existing image is a local file,
-    // load it as a File.
-    final existingImagePath = category?.imagePath;
+    // Existing image.
+    _existingImagePath =
+        category?.imagePath;
 
-    if (existingImagePath != null &&
-        existingImagePath.trim().isNotEmpty) {
-      final file = File(existingImagePath);
+    // Existing temporary image bytes.
+    _categoryImageBytes =
+        category?.imageBytes;
 
-      if (file.existsSync()) {
-        _categoryImage = file;
-      }
-    }
-
-    _isActive = category?.isActive ?? true;
+    _isActive =
+        category?.isActive ?? true;
   }
 
   @override
@@ -113,12 +126,20 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
     final slug = value
         .trim()
         .toLowerCase()
-        .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
-        .replaceAll(RegExp(r'^-+|-+$'), '');
+        .replaceAll(
+          RegExp(r'[^a-z0-9]+'),
+          '-',
+        )
+        .replaceAll(
+          RegExp(r'^-+|-+$'),
+          '',
+        );
 
-    _slugController.value = TextEditingValue(
+    _slugController.value =
+        TextEditingValue(
       text: slug,
-      selection: TextSelection.collapsed(
+      selection:
+          TextSelection.collapsed(
         offset: slug.length,
       ),
     );
@@ -126,9 +147,11 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
 
   Future<void> _pickImage() async {
     try {
-      final ImagePicker picker = ImagePicker();
+      final ImagePicker picker =
+          ImagePicker();
 
-      final XFile? pickedFile = await picker.pickImage(
+      final XFile? pickedFile =
+          await picker.pickImage(
         source: ImageSource.gallery,
         imageQuality: 85,
         maxWidth: 1600,
@@ -138,15 +161,28 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
         return;
       }
 
+      final Uint8List bytes =
+          await pickedFile.readAsBytes();
+
+      if (!mounted) {
+        return;
+      }
+
       setState(() {
-        _categoryImage = File(pickedFile.path);
+        _categoryImageBytes = bytes;
+        _categoryImageName =
+            pickedFile.name;
+
+        // New image replaces the old image.
+        _existingImagePath = null;
       });
     } catch (e) {
       if (!mounted) {
         return;
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(context)
+          .showSnackBar(
         SnackBar(
           content: Text(
             'Unable to select image: $e',
@@ -158,20 +194,25 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
 
   void _removeImage() {
     setState(() {
-      _categoryImage = null;
+      _categoryImageBytes = null;
+      _categoryImageName = null;
+      _existingImagePath = null;
     });
   }
 
   Future<void> _saveCategory() async {
     FocusScope.of(context).unfocus();
 
-    if (!_formKey.currentState!.validate()) {
+    if (!_formKey.currentState!
+        .validate()) {
       return;
     }
 
-    if (_selectedCategoryType == 'Sub Category' &&
+    if (_selectedCategoryType ==
+            'Sub Category' &&
         _selectedParentCategory == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(context)
+          .showSnackBar(
         const SnackBar(
           content: Text(
             'Please select a parent category.',
@@ -196,15 +237,33 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
 
     final category = CategoryModel(
       id: widget.category?.id ??
-          DateTime.now().millisecondsSinceEpoch.toString(),
+          DateTime.now()
+              .millisecondsSinceEpoch
+              .toString(),
+
       name: _nameController.text.trim(),
+
       slug: _slugController.text.trim(),
-      description: _descriptionController.text.trim(),
-      parentName: _selectedCategoryType == 'Main Category'
-          ? 'No Parent'
-          : _selectedParentCategory ?? 'No Parent',
-      imagePath: _categoryImage?.path,
-      productCount: widget.category?.productCount ?? 0,
+
+      description:
+          _descriptionController.text.trim(),
+
+      parentName:
+          _selectedCategoryType ==
+                  'Main Category'
+              ? 'No Parent'
+              : _selectedParentCategory ??
+                  'No Parent',
+
+      // Existing URL if available.
+      imagePath: _existingImagePath,
+
+      // Newly selected image.
+      imageBytes: _categoryImageBytes,
+
+      productCount:
+          widget.category?.productCount ?? 0,
+
       isActive: _isActive,
     );
 
@@ -229,14 +288,19 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
         : 'Create a new category for your store.';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F7F9),
+      backgroundColor:
+          const Color(0xFFF7F7F9),
+
       appBar: AppBar(
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.white,
         elevation: 0,
-        iconTheme: const IconThemeData(
+
+        iconTheme:
+            const IconThemeData(
           color: AppColors.textDark,
         ),
+
         title: Text(
           pageTitle,
           style: const TextStyle(
@@ -245,26 +309,35 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
           ),
         ),
       ),
+
       body: SafeArea(
         child: Form(
           key: _formKey,
+
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding:
+                const EdgeInsets.all(24),
+
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(
+                constraints:
+                    const BoxConstraints(
                   maxWidth: 1050,
                 ),
+
                 child: Column(
                   crossAxisAlignment:
                       CrossAxisAlignment.start,
+
                   children: [
                     Text(
                       pageTitle,
                       style: const TextStyle(
                         fontSize: 28,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textDark,
+                        fontWeight:
+                            FontWeight.w800,
+                        color:
+                            AppColors.textDark,
                       ),
                     ),
 
@@ -274,7 +347,8 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
                       pageDescription,
                       style: const TextStyle(
                         fontSize: 14,
-                        color: AppColors.textGrey,
+                        color:
+                            AppColors.textGrey,
                       ),
                     ),
 
@@ -282,40 +356,60 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
 
                     // BASIC INFORMATION
                     CategoryFormSection(
-                      title: 'Basic Information',
+                      title:
+                          'Basic Information',
                       subtitle:
                           'Enter the main details for this category.',
-                      child: LayoutBuilder(
-                        builder:
-                            (context, constraints) {
-                          final isMobile =
-                              constraints.maxWidth < 700;
 
-                          final fieldWidth = isMobile
-                              ? double.infinity
-                              : (constraints.maxWidth -
-                                      16) /
-                                  2;
+                      child: LayoutBuilder(
+                        builder: (
+                          context,
+                          constraints,
+                        ) {
+                          final isMobile =
+                              constraints
+                                      .maxWidth <
+                                  700;
+
+                          final fieldWidth =
+                              isMobile
+                                  ? double.infinity
+                                  : (constraints
+                                              .maxWidth -
+                                          16) /
+                                      2;
 
                           return Wrap(
                             spacing: 16,
                             runSpacing: 16,
+
                             children: [
                               SizedBox(
-                                width: fieldWidth,
-                                child: CategoryTextField(
+                                width:
+                                    fieldWidth,
+
+                                child:
+                                    CategoryTextField(
                                   controller:
                                       _nameController,
+
                                   label:
                                       'Category Name',
+
                                   hint:
                                       'Enter category name',
+
                                   prefixIcon:
-                                      Icons.category_outlined,
+                                      Icons
+                                          .category_outlined,
+
                                   onChanged:
                                       _generateSlug,
-                                  validator: (value) {
-                                    if (value == null ||
+
+                                  validator:
+                                      (value) {
+                                    if (value ==
+                                            null ||
                                         value
                                             .trim()
                                             .isEmpty) {
@@ -328,18 +422,28 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
                               ),
 
                               SizedBox(
-                                width: fieldWidth,
-                                child: CategoryTextField(
+                                width:
+                                    fieldWidth,
+
+                                child:
+                                    CategoryTextField(
                                   controller:
                                       _slugController,
+
                                   label:
                                       'Category Slug',
+
                                   hint:
                                       'example-category',
+
                                   prefixIcon:
-                                      Icons.link_rounded,
-                                  validator: (value) {
-                                    if (value == null ||
+                                      Icons
+                                          .link_rounded,
+
+                                  validator:
+                                      (value) {
+                                    if (value ==
+                                            null ||
                                         value
                                             .trim()
                                             .isEmpty) {
@@ -360,41 +464,61 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
 
                     // CATEGORY SETTINGS
                     CategoryFormSection(
-                      title: 'Category Settings',
+                      title:
+                          'Category Settings',
+
                       subtitle:
                           'Choose the category type and parent.',
-                      child: LayoutBuilder(
-                        builder:
-                            (context, constraints) {
-                          final isMobile =
-                              constraints.maxWidth < 700;
 
-                          final fieldWidth = isMobile
-                              ? double.infinity
-                              : (constraints.maxWidth -
-                                      16) /
-                                  2;
+                      child: LayoutBuilder(
+                        builder: (
+                          context,
+                          constraints,
+                        ) {
+                          final isMobile =
+                              constraints
+                                      .maxWidth <
+                                  700;
+
+                          final fieldWidth =
+                              isMobile
+                                  ? double.infinity
+                                  : (constraints
+                                              .maxWidth -
+                                          16) /
+                                      2;
 
                           return Wrap(
                             spacing: 16,
                             runSpacing: 16,
+
                             children: [
                               SizedBox(
-                                width: fieldWidth,
+                                width:
+                                    fieldWidth,
+
                                 child:
                                     CategoryDropdownField(
                                   label:
                                       'Category Type',
+
                                   hint:
                                       'Select category type',
+
                                   value:
                                       _selectedCategoryType,
+
                                   items:
                                       _categoryTypes,
-                                  prefixIcon: Icons
-                                      .account_tree_outlined,
-                                  onChanged: (value) {
-                                    if (value == null) {
+
+                                  prefixIcon:
+                                      Icons
+                                          .account_tree_outlined,
+
+                                  onChanged:
+                                      (value) {
+                                    if (value ==
+                                        null) {
                                       return;
                                     }
 
@@ -415,21 +539,31 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
                               if (_selectedCategoryType ==
                                   'Sub Category')
                                 SizedBox(
-                                  width: fieldWidth,
+                                  width:
+                                      fieldWidth,
+
                                   child:
                                       CategoryDropdownField(
                                     label:
                                         'Parent Category',
+
                                     hint:
                                         'Select parent category',
+
                                     value:
                                         _selectedParentCategory,
+
                                     items:
                                         _parentCategories,
-                                    prefixIcon: Icons
-                                        .folder_outlined,
-                                    validator: (value) {
-                                      if (value == null ||
+
+                                    prefixIcon:
+                                        Icons
+                                            .folder_outlined,
+
+                                    validator:
+                                        (value) {
+                                      if (value ==
+                                              null ||
                                           value
                                               .trim()
                                               .isEmpty) {
@@ -438,7 +572,9 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
 
                                       return null;
                                     },
-                                    onChanged: (value) {
+
+                                    onChanged:
+                                        (value) {
                                       setState(() {
                                         _selectedParentCategory =
                                             value;
@@ -456,17 +592,27 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
 
                     // DESCRIPTION
                     CategoryFormSection(
-                      title: 'Category Description',
+                      title:
+                          'Category Description',
+
                       subtitle:
                           'Add a short description for this category.',
-                      child: CategoryTextField(
+
+                      child:
+                          CategoryTextField(
                         controller:
                             _descriptionController,
-                        label: 'Description',
+
+                        label:
+                            'Description',
+
                         hint:
                             'Enter category description',
+
                         prefixIcon:
-                            Icons.description_outlined,
+                            Icons
+                                .description_outlined,
+
                         maxLines: 5,
                       ),
                     ),
@@ -475,17 +621,28 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
 
                     // CATEGORY IMAGE
                     CategoryFormSection(
-                      title: 'Category Image',
+                      title:
+                          'Category Image',
+
                       subtitle:
                           'Upload an image to represent this category.',
-                      child: CategoryImagePicker(
+
+                      child:
+                          CategoryImagePicker(
+                        imageBytes:
+                            _categoryImageBytes,
+
                         imagePath:
-                            _categoryImage?.path,
-                        onPickImage: _pickImage,
+                            _existingImagePath,
+
+                        imageName:
+                            _categoryImageName,
+
+                        onPickImage:
+                            _pickImage,
+
                         onRemoveImage:
-                            _categoryImage == null
-                                ? null
-                                : _removeImage,
+                            _removeImage,
                       ),
                     ),
 
@@ -493,14 +650,22 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
 
                     // CATEGORY STATUS
                     CategoryFormSection(
-                      title: 'Category Status',
+                      title:
+                          'Category Status',
+
                       subtitle:
                           'Control whether this category is visible.',
-                      child: CategoryStatusSwitch(
-                        isActive: _isActive,
-                        onChanged: (value) {
+
+                      child:
+                          CategoryStatusSwitch(
+                        isActive:
+                            _isActive,
+
+                        onChanged:
+                            (value) {
                           setState(() {
-                            _isActive = value;
+                            _isActive =
+                                value;
                           });
                         },
                       ),
@@ -511,13 +676,21 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
                     // ACTIONS
                     CategoryFormActions(
                       onCancel: () {
-                        Navigator.pop(context);
+                        Navigator.pop(
+                          context,
+                        );
                       },
-                      onSave: _saveCategory,
-                      isLoading: _isSaving,
-                      saveButtonText: _isEditing
-                          ? 'Update Category'
-                          : 'Save Category',
+
+                      onSave:
+                          _saveCategory,
+
+                      isLoading:
+                          _isSaving,
+
+                      saveButtonText:
+                          _isEditing
+                              ? 'Update Category'
+                              : 'Save Category',
                     ),
 
                     const SizedBox(height: 40),

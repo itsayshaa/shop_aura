@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class ReviewRatingStars extends StatelessWidget {
+class ReviewRatingStars extends StatefulWidget {
   final double rating;
   final double iconSize;
   final bool showRatingText;
@@ -13,39 +13,74 @@ class ReviewRatingStars extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final safeRating = rating.clamp(0.0, 5.0);
+  State<ReviewRatingStars> createState() =>
+      _ReviewRatingStarsState();
+}
 
+class _ReviewRatingStarsState
+    extends State<ReviewRatingStars> {
+  late double _currentRating;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentRating = _safeRating(widget.rating);
+  }
+
+  @override
+  void didUpdateWidget(
+    covariant ReviewRatingStars oldWidget,
+  ) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.rating != widget.rating) {
+      setState(() {
+        _currentRating = _safeRating(widget.rating);
+      });
+    }
+  }
+
+  double _safeRating(double rating) {
+    return rating.clamp(0.0, 5.0).toDouble();
+  }
+
+  IconData _getStarIcon(int index) {
+    final starNumber = index + 1;
+
+    if (_currentRating >= starNumber) {
+      return Icons.star_rounded;
+    }
+
+    if (_currentRating >= starNumber - 0.5) {
+      return Icons.star_half_rounded;
+    }
+
+    return Icons.star_border_rounded;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        ...List.generate(5, (index) {
-          final starNumber = index + 1;
+        ...List.generate(
+          5,
+          (index) {
+            return Icon(
+              _getStarIcon(index),
+              size: widget.iconSize,
+              color: Colors.amber.shade700,
+            );
+          },
+        ),
 
-          IconData icon;
-
-          if (safeRating >= starNumber) {
-            icon = Icons.star_rounded;
-          } else if (safeRating >= starNumber - 0.5) {
-            icon = Icons.star_half_rounded;
-          } else {
-            icon = Icons.star_border_rounded;
-          }
-
-          return Icon(
-            icon,
-            size: iconSize,
-            color: Colors.amber.shade700,
-          );
-        }),
-
-        if (showRatingText) ...[
+        if (widget.showRatingText) ...[
           const SizedBox(width: 7),
 
           Text(
-            safeRating.toStringAsFixed(1),
+            _currentRating.toStringAsFixed(1),
             style: TextStyle(
-              fontSize: iconSize * 0.78,
+              fontSize: widget.iconSize * 0.78,
               fontWeight: FontWeight.w700,
               color: const Color(0xFF2E2926),
             ),

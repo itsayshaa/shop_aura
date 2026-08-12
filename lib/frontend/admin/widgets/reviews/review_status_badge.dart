@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:shop_aura/frontend/admin/models/review_model.dart';
 
-class ReviewStatusBadge extends StatelessWidget {
+class ReviewStatusBadge extends StatefulWidget {
   final ReviewStatus status;
 
   const ReviewStatusBadge({
@@ -11,44 +11,36 @@ class ReviewStatusBadge extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final statusData = _getStatusData();
+  State<ReviewStatusBadge> createState() =>
+      _ReviewStatusBadgeState();
+}
 
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 7,
-      ),
-      decoration: BoxDecoration(
-        color: statusData.backgroundColor,
-        borderRadius: BorderRadius.circular(30),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            statusData.icon,
-            size: 15,
-            color: statusData.textColor,
-          ),
+class _ReviewStatusBadgeState
+    extends State<ReviewStatusBadge> {
+  late ReviewStatus _currentStatus;
 
-          const SizedBox(width: 6),
+  @override
+  void initState() {
+    super.initState();
 
-          Text(
-            status.label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: statusData.textColor,
-            ),
-          ),
-        ],
-      ),
-    );
+    _currentStatus = widget.status;
+  }
+
+  @override
+  void didUpdateWidget(
+    covariant ReviewStatusBadge oldWidget,
+  ) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.status != widget.status) {
+      setState(() {
+        _currentStatus = widget.status;
+      });
+    }
   }
 
   _ReviewStatusData _getStatusData() {
-    switch (status) {
+    switch (_currentStatus) {
       case ReviewStatus.published:
         return const _ReviewStatusData(
           icon: Icons.check_circle_rounded,
@@ -70,6 +62,48 @@ class ReviewStatusBadge extends StatelessWidget {
           textColor: Color(0xFFC53030),
         );
     }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final statusData = _getStatusData();
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 12,
+        vertical: 7,
+      ),
+      decoration: BoxDecoration(
+        color: statusData.backgroundColor,
+        borderRadius: BorderRadius.circular(30),
+      ),
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 200),
+        child: Row(
+          key: ValueKey(_currentStatus),
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              statusData.icon,
+              size: 15,
+              color: statusData.textColor,
+            ),
+
+            const SizedBox(width: 6),
+
+            Text(
+              _currentStatus.label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: statusData.textColor,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
