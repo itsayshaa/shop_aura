@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import 'package:shop_aura/frontend/admin/widgets/products/product_dropdown_field.dart';
 import 'package:shop_aura/frontend/admin/widgets/products/product_dynamic_list.dart';
@@ -13,58 +16,43 @@ class AddProductScreen extends StatefulWidget {
   const AddProductScreen({super.key});
 
   @override
-  State<AddProductScreen> createState() =>
-      _AddProductScreenState();
+  State<AddProductScreen> createState() => _AddProductScreenState();
 }
 
-class _AddProductScreenState
-    extends State<AddProductScreen> {
+class _AddProductScreenState extends State<AddProductScreen> {
   final _formKey = GlobalKey<FormState>();
 
-  final _nameController =
-      TextEditingController();
+  File? _productImage;
 
-  final _slugController =
-      TextEditingController();
+  final _nameController = TextEditingController();
 
-  final _shortDescriptionController =
-      TextEditingController();
+  final _slugController = TextEditingController();
 
-  final _descriptionController =
-      TextEditingController();
+  final _shortDescriptionController = TextEditingController();
 
-  final _priceController =
-      TextEditingController();
+  final _descriptionController = TextEditingController();
 
-  final _discountPriceController =
-      TextEditingController();
+  final _priceController = TextEditingController();
 
-  final _costPriceController =
-      TextEditingController();
+  final _discountPriceController = TextEditingController();
 
-  final _stockController =
-      TextEditingController();
+  final _costPriceController = TextEditingController();
 
-  final _skuController =
-      TextEditingController();
+  final _stockController = TextEditingController();
 
-  final _barcodeController =
-      TextEditingController();
+  final _skuController = TextEditingController();
 
-  final _measurementValueController =
-      TextEditingController();
+  final _barcodeController = TextEditingController();
 
-  String _selectedCategory =
-      'Electronics';
+  final _measurementValueController = TextEditingController();
 
-  String _selectedBrand =
-      'Samsung';
+  String _selectedCategory = 'Electronics';
 
-  String _selectedMeasurementType =
-      'Weight';
+  String _selectedBrand = 'Samsung';
 
-  String _selectedMeasurementUnit =
-      'g';
+  String _selectedMeasurementType = 'Weight';
+
+  String _selectedMeasurementUnit = 'g';
 
   bool _isActive = true;
 
@@ -109,236 +97,128 @@ class _AddProductScreenState
     super.dispose();
   }
 
-  void _addItem(
-    List<String> list,
-    String title,
-  ) {
-    final controller =
-        TextEditingController();
+  void _addItem(List<String> list, String title) {
+    final controller = TextEditingController();
 
     showDialog(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: Text(
-            'Add $title',
-          ),
+          title: Text('Add $title'),
           content: TextField(
             controller: controller,
             autofocus: true,
-            decoration: InputDecoration(
-              hintText:
-                  'Enter $title',
-            ),
+            decoration: InputDecoration(hintText: 'Enter $title'),
           ),
           actions: [
             TextButton(
               onPressed: () {
-                Navigator.pop(
-                  dialogContext,
-                );
+                Navigator.pop(dialogContext);
               },
-              child: const Text(
-                'Cancel',
-              ),
+              child: const Text('Cancel'),
             ),
 
             ElevatedButton(
               onPressed: () {
-                final value =
-                    controller.text
-                        .trim();
+                final value = controller.text.trim();
 
                 if (value.isNotEmpty) {
                   setState(() {
-                    list.add(
-                      value,
-                    );
+                    list.add(value);
                   });
                 }
 
-                Navigator.pop(
-                  dialogContext,
-                );
+                Navigator.pop(dialogContext);
               },
-              style:
-                  ElevatedButton
-                      .styleFrom(
-                backgroundColor:
-                    AppColors.primary,
-                foregroundColor:
-                    Colors.white,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
               ),
-              child: const Text(
-                'Add',
-              ),
+              child: const Text('Add'),
             ),
           ],
         );
       },
-    ).whenComplete(
-      controller.dispose,
-    );
+    ).whenComplete(controller.dispose);
   }
 
   void _saveProduct() {
-    if (!_formKey
-        .currentState!
-        .validate()) {
+    if (!_formKey.currentState!.validate()) {
       return;
     }
 
-    final product =
-        <String, dynamic>{
-      'name':
-          _nameController.text
-              .trim(),
+    final product = <String, dynamic>{
+      'name': _nameController.text.trim(),
 
-      'category':
-          _selectedCategory,
+      'category': _selectedCategory,
 
-      'brand':
-          _selectedBrand,
+      'brand': _selectedBrand,
 
-      'price':
-          double.tryParse(
-            _priceController.text
-                .trim(),
-          ) ??
-              0,
+      'price': double.tryParse(_priceController.text.trim()) ?? 0,
 
-      'stock':
-          int.tryParse(
-            _stockController.text
-                .trim(),
-          ) ??
-              0,
+      'stock': int.tryParse(_stockController.text.trim()) ?? 0,
 
-      'status':
-          _isActive
-              ? 'Active'
-              : 'Inactive',
+      'status': _isActive ? 'Active' : 'Inactive',
 
-      'slug':
-          _slugController.text
-              .trim(),
+      'slug': _slugController.text.trim(),
 
-      'shortDescription':
-          _shortDescriptionController
-              .text
-              .trim(),
+      'shortDescription': _shortDescriptionController.text.trim(),
 
-      'description':
-          _descriptionController
-              .text
-              .trim(),
+      'description': _descriptionController.text.trim(),
 
       'discountPrice':
-          double.tryParse(
-            _discountPriceController
-                .text
-                .trim(),
-          ) ??
-              0,
+          double.tryParse(_discountPriceController.text.trim()) ?? 0,
 
-      'costPrice':
-          double.tryParse(
-            _costPriceController
-                .text
-                .trim(),
-          ) ??
-              0,
+      'costPrice': double.tryParse(_costPriceController.text.trim()) ?? 0,
 
-      'sku':
-          _skuController.text
-              .trim(),
+      'sku': _skuController.text.trim(),
 
-      'barcode':
-          _barcodeController.text
-              .trim(),
+      'barcode': _barcodeController.text.trim(),
 
-      'colors':
-          List<String>.from(
-        _colors,
-      ),
+      'colors': List<String>.from(_colors),
 
-      'sizes':
-          List<String>.from(
-        _sizes,
-      ),
+      'sizes': List<String>.from(_sizes),
 
-      'features':
-          List<String>.from(
-        _features,
-      ),
+      'features': List<String>.from(_features),
 
-      'tags':
-          List<String>.from(
-        _tags,
-      ),
+      'tags': List<String>.from(_tags),
 
-      'measurementType':
-          _selectedMeasurementType,
+      'measurementType': _selectedMeasurementType,
 
       'measurementValue':
-          double.tryParse(
-            _measurementValueController
-                .text
-                .trim(),
-          ) ??
-              0,
+          double.tryParse(_measurementValueController.text.trim()) ?? 0,
 
-      'measurementUnit':
-          _selectedMeasurementUnit,
+      'measurementUnit': _selectedMeasurementUnit,
 
-      'freeDelivery':
-          _freeDelivery,
+      'freeDelivery': _freeDelivery,
 
-      'cashOnDelivery':
-          _cashOnDelivery,
+      'cashOnDelivery': _cashOnDelivery,
 
-      'returnAvailable':
-          _returnAvailable,
+      'returnAvailable': _returnAvailable,
     };
 
-    Navigator.pop(
-      context,
-      product,
-    );
+    Navigator.pop(context, product);
   }
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
+  Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor:
-          const Color(
-        0xFFF7F7F9,
-      ),
+      backgroundColor: const Color(0xFFF7F7F9),
 
       appBar: AppBar(
-        backgroundColor:
-            Colors.white,
+        backgroundColor: Colors.white,
 
-        surfaceTintColor:
-            Colors.white,
+        surfaceTintColor: Colors.white,
 
         elevation: 0,
 
-        iconTheme:
-            const IconThemeData(
-          color:
-              AppColors.textDark,
-        ),
+        iconTheme: const IconThemeData(color: AppColors.textDark),
 
         title: const Text(
           'Add Product',
           style: TextStyle(
-            color:
-                AppColors.textDark,
-            fontWeight:
-                FontWeight.w700,
+            color: AppColors.textDark,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ),
@@ -347,314 +227,190 @@ class _AddProductScreenState
         child: Form(
           key: _formKey,
 
-          child:
-              SingleChildScrollView(
-            padding:
-                const EdgeInsets.all(
-              24,
-            ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
 
             child: Center(
-              child:
-                  ConstrainedBox(
-                constraints:
-                    const BoxConstraints(
-                  maxWidth:
-                      1100,
-                ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1100),
 
                 child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment
-                          .start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
 
                   children: [
                     const Text(
                       'Add New Product',
 
-                      style:
-                          TextStyle(
-                        fontSize:
-                            28,
+                      style: TextStyle(
+                        fontSize: 28,
 
-                        fontWeight:
-                            FontWeight
-                                .w700,
+                        fontWeight: FontWeight.w700,
 
-                        color:
-                            AppColors
-                                .textDark,
+                        color: AppColors.textDark,
                       ),
                     ),
 
-                    const SizedBox(
-                      height: 6,
-                    ),
+                    const SizedBox(height: 6),
 
                     const Text(
                       'Enter all product information below.',
 
-                      style:
-                          TextStyle(
-                        color:
-                            AppColors
-                                .textGrey,
-                      ),
+                      style: TextStyle(color: AppColors.textGrey),
                     ),
 
-                    const SizedBox(
-                      height: 24,
-                    ),
+                    const SizedBox(height: 24),
 
                     _buildBasicInformation(),
 
-                    const SizedBox(
-                      height: 20,
-                    ),
+                    const SizedBox(height: 20),
 
                     _buildDescription(),
 
-                    const SizedBox(
-                      height: 20,
-                    ),
+                    const SizedBox(height: 20),
 
                     _buildPricing(),
 
-                    const SizedBox(
-                      height: 20,
-                    ),
+                    const SizedBox(height: 20),
 
                     _buildInventory(),
 
-                    const SizedBox(
-                      height: 20,
-                    ),
+                    const SizedBox(height: 20),
 
                     ProductMeasurementSection(
-                      selectedType:
-                          _selectedMeasurementType,
+                      selectedType: _selectedMeasurementType,
 
-                      selectedUnit:
-                          _selectedMeasurementUnit,
+                      selectedUnit: _selectedMeasurementUnit,
 
-                      valueController:
-                          _measurementValueController,
+                      valueController: _measurementValueController,
 
-                      onTypeChanged:
-                          (value) {
-                        if (value ==
-                            null) {
+                      onTypeChanged: (value) {
+                        if (value == null) {
                           return;
                         }
 
-                        setState(
-                          () {
-                            _selectedMeasurementType =
-                                value;
-                          },
-                        );
+                        setState(() {
+                          _selectedMeasurementType = value;
+                        });
                       },
 
-                      onUnitChanged:
-                          (value) {
-                        if (value ==
-                            null) {
+                      onUnitChanged: (value) {
+                        if (value == null) {
                           return;
                         }
 
-                        setState(
-                          () {
-                            _selectedMeasurementUnit =
-                                value;
-                          },
-                        );
+                        setState(() {
+                          _selectedMeasurementUnit = value;
+                        });
                       },
                     ),
 
-                    const SizedBox(
-                      height: 20,
-                    ),
+                    const SizedBox(height: 20),
 
                     ProductImageUpload(
-                      onTap: () {
-                        ScaffoldMessenger
-                            .of(
-                          context,
-                        )
-                            .showSnackBar(
-                          const SnackBar(
-                            content:
-                                Text(
-                              'Image picker will be connected later',
-                            ),
-                          ),
-                        );
+                      onImageSelected: (file) {
+                        setState(() {
+                          _productImage = file;
+                        });
                       },
                     ),
 
-                    const SizedBox(
-                      height: 20,
-                    ),
+                    const SizedBox(height: 20),
 
                     ProductDynamicList(
-                      title:
-                          'Product Colors',
+                      title: 'Product Colors',
 
-                      items:
-                          _colors,
+                      items: _colors,
 
-                      addText:
-                          'Add Color',
+                      addText: 'Add Color',
 
                       onAdd: () {
-                        _addItem(
-                          _colors,
-                          'Color',
-                        );
+                        _addItem(_colors, 'Color');
                       },
 
-                      onDelete:
-                          (item) {
-                        setState(
-                          () {
-                            _colors
-                                .remove(
-                              item,
-                            );
-                          },
-                        );
+                      onDelete: (item) {
+                        setState(() {
+                          _colors.remove(item);
+                        });
                       },
                     ),
 
-                    const SizedBox(
-                      height: 20,
-                    ),
+                    const SizedBox(height: 20),
 
                     ProductDynamicList(
-                      title:
-                          'Available Sizes',
+                      title: 'Available Sizes',
 
-                      items:
-                          _sizes,
+                      items: _sizes,
 
-                      addText:
-                          'Add Size',
+                      addText: 'Add Size',
 
                       onAdd: () {
-                        _addItem(
-                          _sizes,
-                          'Size',
-                        );
+                        _addItem(_sizes, 'Size');
                       },
 
-                      onDelete:
-                          (item) {
-                        setState(
-                          () {
-                            _sizes
-                                .remove(
-                              item,
-                            );
-                          },
-                        );
+                      onDelete: (item) {
+                        setState(() {
+                          _sizes.remove(item);
+                        });
                       },
                     ),
 
-                    const SizedBox(
-                      height: 20,
-                    ),
+                    const SizedBox(height: 20),
 
                     ProductDynamicList(
-                      title:
-                          'Product Features',
+                      title: 'Product Features',
 
-                      items:
-                          _features,
+                      items: _features,
 
-                      addText:
-                          'Add Feature',
+                      addText: 'Add Feature',
 
                       onAdd: () {
-                        _addItem(
-                          _features,
-                          'Feature',
-                        );
+                        _addItem(_features, 'Feature');
                       },
 
-                      onDelete:
-                          (item) {
-                        setState(
-                          () {
-                            _features
-                                .remove(
-                              item,
-                            );
-                          },
-                        );
+                      onDelete: (item) {
+                        setState(() {
+                          _features.remove(item);
+                        });
                       },
                     ),
 
-                    const SizedBox(
-                      height: 20,
-                    ),
+                    const SizedBox(height: 20),
 
                     ProductDynamicList(
-                      title:
-                          'Product Tags',
+                      title: 'Product Tags',
 
-                      items:
-                          _tags,
+                      items: _tags,
 
-                      addText:
-                          'Add Tag',
+                      addText: 'Add Tag',
 
                       onAdd: () {
-                        _addItem(
-                          _tags,
-                          'Tag',
-                        );
+                        _addItem(_tags, 'Tag');
                       },
 
-                      onDelete:
-                          (item) {
-                        setState(
-                          () {
-                            _tags
-                                .remove(
-                              item,
-                            );
-                          },
-                        );
+                      onDelete: (item) {
+                        setState(() {
+                          _tags.remove(item);
+                        });
                       },
                     ),
 
-                    const SizedBox(
-                      height: 20,
-                    ),
+                    const SizedBox(height: 20),
 
                     _buildShipping(),
 
-                    const SizedBox(
-                      height: 20,
-                    ),
+                    const SizedBox(height: 20),
 
                     _buildReturnSettings(),
 
-                    const SizedBox(
-                      height: 20,
-                    ),
+                    const SizedBox(height: 20),
 
                     _buildStatus(),
 
-                    const SizedBox(
-                      height: 30,
-                    ),
+                    const SizedBox(height: 30),
 
                     _buildButtons(),
 
-                    const SizedBox(
-                      height: 40,
-                    ),
+                    const SizedBox(height: 40),
                   ],
                 ),
               ),
@@ -665,29 +421,17 @@ class _AddProductScreenState
     );
   }
 
-  Widget
-      _buildBasicInformation() {
+  Widget _buildBasicInformation() {
     return ProductSectionCard(
-      title:
-          'Basic Information',
+      title: 'Basic Information',
 
       child: LayoutBuilder(
-        builder: (
-          context,
-          constraints,
-        ) {
-          final isMobile =
-              constraints
-                      .maxWidth <
-                  700;
+        builder: (context, constraints) {
+          final isMobile = constraints.maxWidth < 700;
 
-          final width =
-              isMobile
-                  ? double.infinity
-                  : (constraints
-                              .maxWidth -
-                          16) /
-                      2;
+          final width = isMobile
+              ? double.infinity
+              : (constraints.maxWidth - 16) / 2;
 
           return Wrap(
             spacing: 16,
@@ -695,25 +439,16 @@ class _AddProductScreenState
 
             children: [
               ProductTextField(
-                controller:
-                    _nameController,
+                controller: _nameController,
 
-                label:
-                    'Product Name',
+                label: 'Product Name',
 
-                hint:
-                    'Enter product name',
+                hint: 'Enter product name',
 
-                width:
-                    width,
+                width: width,
 
-                validator:
-                    (value) {
-                  if (value ==
-                          null ||
-                      value
-                          .trim()
-                          .isEmpty) {
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
                     return 'Product name is required';
                   }
 
@@ -722,28 +457,21 @@ class _AddProductScreenState
               ),
 
               ProductTextField(
-                controller:
-                    _slugController,
+                controller: _slugController,
 
-                label:
-                    'Product Slug',
+                label: 'Product Slug',
 
-                hint:
-                    'example-product-name',
+                hint: 'example-product-name',
 
-                width:
-                    width,
+                width: width,
               ),
 
               ProductDropdownField(
-                label:
-                    'Category',
+                label: 'Category',
 
-                value:
-                    _selectedCategory,
+                value: _selectedCategory,
 
-                items:
-                    const [
+                items: const [
                   'Electronics',
                   'Fashion',
                   'Kitchen',
@@ -752,57 +480,36 @@ class _AddProductScreenState
                   'Mobiles',
                 ],
 
-                width:
-                    width,
+                width: width,
 
-                onChanged:
-                    (value) {
-                  if (value ==
-                      null) {
+                onChanged: (value) {
+                  if (value == null) {
                     return;
                   }
 
-                  setState(
-                    () {
-                      _selectedCategory =
-                          value;
-                    },
-                  );
+                  setState(() {
+                    _selectedCategory = value;
+                  });
                 },
               ),
 
               ProductDropdownField(
-                label:
-                    'Brand',
+                label: 'Brand',
 
-                value:
-                    _selectedBrand,
+                value: _selectedBrand,
 
-                items:
-                    const [
-                  'Samsung',
-                  'Boat',
-                  'Hawkins',
-                  'Nike',
-                  'Apple',
-                ],
+                items: const ['Samsung', 'Boat', 'Hawkins', 'Nike', 'Apple'],
 
-                width:
-                    width,
+                width: width,
 
-                onChanged:
-                    (value) {
-                  if (value ==
-                      null) {
+                onChanged: (value) {
+                  if (value == null) {
                     return;
                   }
 
-                  setState(
-                    () {
-                      _selectedBrand =
-                          value;
-                    },
-                  );
+                  setState(() {
+                    _selectedBrand = value;
+                  });
                 },
               ),
             ],
@@ -812,48 +519,36 @@ class _AddProductScreenState
     );
   }
 
-  Widget
-      _buildDescription() {
+  Widget _buildDescription() {
     return ProductSectionCard(
-      title:
-          'Product Description',
+      title: 'Product Description',
 
       child: Column(
         children: [
           ProductTextField(
-            controller:
-                _shortDescriptionController,
+            controller: _shortDescriptionController,
 
-            label:
-                'Short Description',
+            label: 'Short Description',
 
-            hint:
-                'Enter a short description',
+            hint: 'Enter a short description',
 
             maxLines: 3,
 
-            width:
-                double.infinity,
+            width: double.infinity,
           ),
 
-          const SizedBox(
-            height: 16,
-          ),
+          const SizedBox(height: 16),
 
           ProductTextField(
-            controller:
-                _descriptionController,
+            controller: _descriptionController,
 
-            label:
-                'Full Description',
+            label: 'Full Description',
 
-            hint:
-                'Enter complete product details',
+            hint: 'Enter complete product details',
 
             maxLines: 6,
 
-            width:
-                double.infinity,
+            width: double.infinity,
           ),
         ],
       ),
@@ -865,22 +560,12 @@ class _AddProductScreenState
       title: 'Pricing',
 
       child: LayoutBuilder(
-        builder: (
-          context,
-          constraints,
-        ) {
-          final isMobile =
-              constraints
-                      .maxWidth <
-                  700;
+        builder: (context, constraints) {
+          final isMobile = constraints.maxWidth < 700;
 
-          final width =
-              isMobile
-                  ? double.infinity
-                  : (constraints
-                              .maxWidth -
-                          32) /
-                      3;
+          final width = isMobile
+              ? double.infinity
+              : (constraints.maxWidth - 32) / 3;
 
           return Wrap(
             spacing: 16,
@@ -888,37 +573,22 @@ class _AddProductScreenState
 
             children: [
               ProductTextField(
-                controller:
-                    _priceController,
+                controller: _priceController,
 
-                label:
-                    'Selling Price',
+                label: 'Selling Price',
 
-                hint:
-                    '₹ 0',
+                hint: '₹ 0',
 
-                width:
-                    width,
+                width: width,
 
-                keyboardType:
-                    TextInputType
-                        .number,
+                keyboardType: TextInputType.number,
 
-                validator:
-                    (value) {
-                  if (value ==
-                          null ||
-                      value
-                          .trim()
-                          .isEmpty) {
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
                     return 'Price is required';
                   }
 
-                  if (double.tryParse(
-                          value
-                              .trim(),
-                        ) ==
-                      null) {
+                  if (double.tryParse(value.trim()) == null) {
                     return 'Enter a valid price';
                   }
 
@@ -927,39 +597,27 @@ class _AddProductScreenState
               ),
 
               ProductTextField(
-                controller:
-                    _discountPriceController,
+                controller: _discountPriceController,
 
-                label:
-                    'Discount Price',
+                label: 'Discount Price',
 
-                hint:
-                    '₹ 0',
+                hint: '₹ 0',
 
-                width:
-                    width,
+                width: width,
 
-                keyboardType:
-                    TextInputType
-                        .number,
+                keyboardType: TextInputType.number,
               ),
 
               ProductTextField(
-                controller:
-                    _costPriceController,
+                controller: _costPriceController,
 
-                label:
-                    'Cost Price',
+                label: 'Cost Price',
 
-                hint:
-                    '₹ 0',
+                hint: '₹ 0',
 
-                width:
-                    width,
+                width: width,
 
-                keyboardType:
-                    TextInputType
-                        .number,
+                keyboardType: TextInputType.number,
               ),
             ],
           );
@@ -968,29 +626,17 @@ class _AddProductScreenState
     );
   }
 
-  Widget
-      _buildInventory() {
+  Widget _buildInventory() {
     return ProductSectionCard(
-      title:
-          'Inventory',
+      title: 'Inventory',
 
       child: LayoutBuilder(
-        builder: (
-          context,
-          constraints,
-        ) {
-          final isMobile =
-              constraints
-                      .maxWidth <
-                  700;
+        builder: (context, constraints) {
+          final isMobile = constraints.maxWidth < 700;
 
-          final width =
-              isMobile
-                  ? double.infinity
-                  : (constraints
-                              .maxWidth -
-                          32) /
-                      3;
+          final width = isMobile
+              ? double.infinity
+              : (constraints.maxWidth - 32) / 3;
 
           return Wrap(
             spacing: 16,
@@ -998,37 +644,22 @@ class _AddProductScreenState
 
             children: [
               ProductTextField(
-                controller:
-                    _stockController,
+                controller: _stockController,
 
-                label:
-                    'Stock Quantity',
+                label: 'Stock Quantity',
 
-                hint:
-                    '0',
+                hint: '0',
 
-                width:
-                    width,
+                width: width,
 
-                keyboardType:
-                    TextInputType
-                        .number,
+                keyboardType: TextInputType.number,
 
-                validator:
-                    (value) {
-                  if (value ==
-                          null ||
-                      value
-                          .trim()
-                          .isEmpty) {
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
                     return 'Stock is required';
                   }
 
-                  if (int.tryParse(
-                          value
-                              .trim(),
-                        ) ==
-                      null) {
+                  if (int.tryParse(value.trim()) == null) {
                     return 'Enter a valid stock';
                   }
 
@@ -1037,31 +668,23 @@ class _AddProductScreenState
               ),
 
               ProductTextField(
-                controller:
-                    _skuController,
+                controller: _skuController,
 
-                label:
-                    'SKU',
+                label: 'SKU',
 
-                hint:
-                    'Product SKU',
+                hint: 'Product SKU',
 
-                width:
-                    width,
+                width: width,
               ),
 
               ProductTextField(
-                controller:
-                    _barcodeController,
+                controller: _barcodeController,
 
-                label:
-                    'Barcode',
+                label: 'Barcode',
 
-                hint:
-                    'Product barcode',
+                hint: 'Product barcode',
 
-                width:
-                    width,
+                width: width,
               ),
             ],
           );
@@ -1070,63 +693,41 @@ class _AddProductScreenState
     );
   }
 
-  Widget
-      _buildShipping() {
+  Widget _buildShipping() {
     return ProductSectionCard(
-      title:
-          'Shipping & Delivery',
+      title: 'Shipping & Delivery',
 
       child: Column(
         children: [
           SwitchListTile(
-            contentPadding:
-                EdgeInsets.zero,
+            contentPadding: EdgeInsets.zero,
 
-            title:
-                const Text(
-              'Free Delivery',
-            ),
+            title: const Text('Free Delivery'),
 
-            value:
-                _freeDelivery,
+            value: _freeDelivery,
 
-            activeColor:
-                AppColors.primary,
+            activeColor: AppColors.primary,
 
-            onChanged:
-                (value) {
-              setState(
-                () {
-                  _freeDelivery =
-                      value;
-                },
-              );
+            onChanged: (value) {
+              setState(() {
+                _freeDelivery = value;
+              });
             },
           ),
 
           SwitchListTile(
-            contentPadding:
-                EdgeInsets.zero,
+            contentPadding: EdgeInsets.zero,
 
-            title:
-                const Text(
-              'Cash on Delivery',
-            ),
+            title: const Text('Cash on Delivery'),
 
-            value:
-                _cashOnDelivery,
+            value: _cashOnDelivery,
 
-            activeColor:
-                AppColors.primary,
+            activeColor: AppColors.primary,
 
-            onChanged:
-                (value) {
-              setState(
-                () {
-                  _cashOnDelivery =
-                      value;
-                },
-              );
+            onChanged: (value) {
+              setState(() {
+                _cashOnDelivery = value;
+              });
             },
           ),
         ],
@@ -1134,36 +735,23 @@ class _AddProductScreenState
     );
   }
 
-  Widget
-      _buildReturnSettings() {
+  Widget _buildReturnSettings() {
     return ProductSectionCard(
-      title:
-          'Return Settings',
+      title: 'Return Settings',
 
-      child:
-          SwitchListTile(
-        contentPadding:
-            EdgeInsets.zero,
+      child: SwitchListTile(
+        contentPadding: EdgeInsets.zero,
 
-        title:
-            const Text(
-          'Return Available',
-        ),
+        title: const Text('Return Available'),
 
-        value:
-            _returnAvailable,
+        value: _returnAvailable,
 
-        activeColor:
-            AppColors.primary,
+        activeColor: AppColors.primary,
 
-        onChanged:
-            (value) {
-          setState(
-            () {
-              _returnAvailable =
-                  value;
-            },
-          );
+        onChanged: (value) {
+          setState(() {
+            _returnAvailable = value;
+          });
         },
       ),
     );
@@ -1171,33 +759,21 @@ class _AddProductScreenState
 
   Widget _buildStatus() {
     return ProductSectionCard(
-      title:
-          'Product Status',
+      title: 'Product Status',
 
-      child:
-          SwitchListTile(
-        contentPadding:
-            EdgeInsets.zero,
+      child: SwitchListTile(
+        contentPadding: EdgeInsets.zero,
 
-        title:
-            const Text(
-          'Product is Active',
-        ),
+        title: const Text('Product is Active'),
 
-        value:
-            _isActive,
+        value: _isActive,
 
-        activeColor:
-            AppColors.primary,
+        activeColor: AppColors.primary,
 
-        onChanged:
-            (value) {
-          setState(
-            () {
-              _isActive =
-                  value;
-            },
-          );
+        onChanged: (value) {
+          setState(() {
+            _isActive = value;
+          });
         },
       ),
     );
@@ -1205,97 +781,45 @@ class _AddProductScreenState
 
   Widget _buildButtons() {
     return Row(
-      mainAxisAlignment:
-          MainAxisAlignment.end,
+      mainAxisAlignment: MainAxisAlignment.end,
 
       children: [
         OutlinedButton(
           onPressed: () {
-            Navigator.pop(
-              context,
-            );
+            Navigator.pop(context);
           },
 
-          style:
-              OutlinedButton
-                  .styleFrom(
-            foregroundColor:
-                AppColors
-                    .textDark,
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppColors.textDark,
 
-            padding:
-                const EdgeInsets
-                    .symmetric(
-              horizontal:
-                  25,
+            padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 17),
 
-              vertical:
-                  17,
-            ),
-
-            side:
-                BorderSide(
-              color:
-                  Colors
-                      .grey
-                      .shade400,
-            ),
+            side: BorderSide(color: Colors.grey.shade400),
           ),
 
-          child:
-              const Text(
-            'Cancel',
-          ),
+          child: const Text('Cancel'),
         ),
 
-        const SizedBox(
-          width: 15,
-        ),
+        const SizedBox(width: 15),
 
         ElevatedButton.icon(
-          onPressed:
-              _saveProduct,
+          onPressed: _saveProduct,
 
-          icon:
-              const Icon(
-            Icons
-                .save_rounded,
-          ),
+          icon: const Icon(Icons.save_rounded),
 
-          label:
-              const Text(
-            'Save Product',
-          ),
+          label: const Text('Save Product'),
 
-          style:
-              ElevatedButton
-                  .styleFrom(
-            backgroundColor:
-                AppColors
-                    .primary,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.primary,
 
-            foregroundColor:
-                Colors.white,
+            foregroundColor: Colors.white,
 
             elevation: 0,
 
-            padding:
-                const EdgeInsets
-                    .symmetric(
-              horizontal:
-                  25,
+            padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 17),
 
-              vertical:
-                  17,
-            ),
-
-            shape:
-                RoundedRectangleBorder(
-              borderRadius:
-                  BorderRadius
-                      .circular(
-                10,
-              ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
             ),
           ),
         ),
