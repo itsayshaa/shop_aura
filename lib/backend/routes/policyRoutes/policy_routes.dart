@@ -10,6 +10,8 @@ Router policyRoutes() {
 
   final controller = PolicyController(service);
 
+
+ 
   router.get(
     '/',
     controller.getPolicies,
@@ -24,7 +26,6 @@ Router policyRoutes() {
     '/',
     controller.createPolicy,
   );
-
   router.put(
     '/',
     controller.updatePolicies,
@@ -33,6 +34,7 @@ Router policyRoutes() {
     '/<id>',
     controller.updatePolicy,
   );
+
   router.delete(
     '/<id>',
     controller.deletePolicy,
